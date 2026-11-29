@@ -2790,7 +2790,7 @@ const FQ = {
   .orgs.logos.sp-s .org .lg-tx{font-size:12px;line-height:1.35;letter-spacing:0;}
   .orgs.logos.sp-s .org .nm{font-size:10px;padding:5px 6px 6px;min-height:2.9em;}
   .sp-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-  .sp-nm{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:8px 12px;background:#fff;
+  .sp-nm{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-height:44px;padding:8px 12px;background:#fff;
          border:2px solid var(--ink);border-radius:var(--r2);color:var(--ink);text-decoration:none;font-size:12.5px;font-weight:800;line-height:1.4;}
   .sp-nm span{min-width:0;}
   .sp-nm i{flex:0 0 auto;font-style:normal;font-family:"Jost",sans-serif;font-size:13px;color:var(--muted);}
@@ -2807,6 +2807,18 @@ const FQ = {
     .sp-names{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
   }
   @media (min-width:1200px){ .orgs.logos.sp-l{grid-template-columns:repeat(5,minmax(0,1fr));} }
+  /* == fq-sponsor-s-side-v1 == */
+  .sp-sides{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+  .sp-sd{display:flex;align-items:center;gap:9px;min-height:56px;padding:6px 10px 6px 6px;background:#fff;border:2px solid var(--ink);
+         border-radius:var(--r2);box-shadow:2px 3px 0 var(--ink);color:var(--ink);text-decoration:none;}
+  a.sp-sd:active{transform:translate(2px,2px);box-shadow:0 1px 0 var(--ink);}
+  .sp-sd .sw{flex:0 0 76px;height:42px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:6px;}
+  .sp-sd .sw.dk{background:#000;}
+  .sp-sd .sw img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
+  .sp-sd .sx{min-width:0;font-size:13.5px;font-weight:800;line-height:1.4;}
+  .sp-sd:not(:has(.sw)){padding-left:12px;}
+  @media (min-width:640px){ .sp-sides{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (min-width:900px){ .sp-sides{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;} .sp-sd .sw{flex-basis:84px;height:46px;} }
   .sp-thx{margin:30px 0 4px;text-align:center;font-size:13px;font-weight:700;line-height:1.9;color:var(--muted);}
 
   /* ══════════ アクセス ══════════ */
@@ -3692,20 +3704,26 @@ const FQ = {
       return s.url ? '<a class="org" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+inner+'</a>' : '<div class="org">'+inner+'</div>';
     };
     const chip = s => s.url
-      ? '<a class="sp-nm" href="'+esc(s.url)+'" target="_blank" rel="noopener"><span>'+esc(s.name)+'</span><i aria-hidden="true">↗</i></a>'
+      ? '<a class="sp-nm" href="'+esc(s.url)+'" target="_blank" rel="noopener"><span>'+esc(s.name)+'</span></a>'   /* fq-sponsor-noarrow2-v1 */
       : '<div class="sp-nm"><span>'+esc(s.name)+'</span></div>';
+    /* fq-sponsor-s-side-v1: 3万円は［小さいロゴ｜名前］の横長の札 */
+    const side = s => {
+      const inner = (s.logo ? '<span class="sw'+(s.dark?' dk':'')+'"><img src="'+esc(s.logo)+'" alt="" loading="lazy"></span>' : '')
+        + '<span class="sx">'+esc(s.name)+'</span>';
+      return s.url ? '<a class="sp-sd" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+inner+'</a>' : '<div class="sp-sd">'+inner+'</div>';
+    };
     const L = T('l'), S = T('s'), N = T('n'), G = T('g');
     const o = document.getElementById('orgs');
     if (o) {
       o.className = 'sp-tiers';
       o.innerHTML = (L.length ? '<div class="orgs logos sp-l">' + L.map(tile).join('') + '</div>' : '')
-        + (S.length ? '<div class="orgs logos sp-s">' + S.map(tile).join('') + '</div>' : '')
+        + (S.length ? '<div class="sp-sides">' + S.map(side).join('') + '</div>' : '')   /* fq-sponsor-s-side-v1 */
         + (N.length ? '<div class="sp-names">' + N.map(chip).join('') + '</div>' : '')
         + (G.length ? '<div class="sp-goods"><h3>協賛品をご提供いただいたみなさま</h3><div class="sp-names">' + G.map(chip).join('') + '</div></div>' : '');
     }
     /* 流れるロゴの帯：5万円・3万円 のロゴだけ */
     const tr = document.getElementById('spTrack');
-    const lg = L.concat(S).filter(s => s.logo);
+    const lg = L.filter(s => s.logo);   /* fq-sponsor-s-side-v1: 帯は5万円のロゴだけ */
     if (tr && lg.length) {
       const row = dup => lg.map(s => {
         const c = 'sp-chip'+(s.dark?' dk':'');
