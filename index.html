@@ -488,24 +488,48 @@ const FQ = {
 
   /* ── 協賛・協力（会社名でもお店の名前でもOK） ── */
   /* fq-sponsors-v1 : kViewer「協賛企業情報」より（2026-11-25）。届いたとおりの表記・届いた順 */
+  /* == fq-sponsor-tier-v1 : 協賛金額で表示を分ける（本部の協賛一覧 2026-11-29）==
+     tier: 'l'＝5万円（大きいロゴ） / 's'＝3万円（小さいロゴ） / 'n'＝1万円（名前だけ） / 'g'＝協賛品（別の枠・名前だけ）
+     並びは一覧の順。logo が無いときはロゴの場所に名前。url が空なら名前だけ（リンクなし）。dup:true は社数に数えない（同じ会社が2つの枠にいるとき） */
   sponsors: [
-    { name:'豊田電気株式会社',          kind:'協賛', insta:'', url:'https://lit.link/toyoda-d', logo:'img/sponsors/s01.webp' },
-    { name:'社会福祉法人福寿園',        kind:'協賛', insta:'', url:'', logo:'img/sponsors/s02.webp' },
-    { name:'ダンフーズ株式会社',        kind:'協賛', insta:'', url:'https://www.danfoods.co.jp/', logo:'img/sponsors/s03.webp' },
-    { name:'株式会社酒井設計事務所',    kind:'協賛', insta:'', url:'https://www.sakai-designoffice.com/', logo:'img/sponsors/s04.webp' },
-    { name:'MAMEKICHI',                 kind:'協賛', insta:'', url:'https://mamekichicafe.com/', logo:'img/sponsors/s05.webp' },
-    { name:'株式会社クマガイインテリア', kind:'協賛', insta:'', url:'https://kumagai-interior.com/', logo:'img/sponsors/s06.webp' },
-    { name:'株式会社aSPIRE（ハコトヨ）', kind:'協賛', insta:'https://www.instagram.com/hakotoyo_/', url:'',   /* fq-sponsors-hakotoyo-v1 */
-      logo:'img/sponsors/s07.webp', dark:true },
-    { name:'三井ホーム株式会社',        kind:'協賛', insta:'', url:'https://www.mitsuihome.co.jp/' },
-    { name:'株式会社名鉄トヨタホテル',  kind:'協賛', insta:'', url:'https://www.toyota-hotel.co.jp/', logo:'img/sponsors/s09.webp' },
-    { name:'トヨタT&S建設株式会社',     kind:'協賛', insta:'', url:'https://www.toyota-ts.co.jp/', logo:'img/sponsors/s10.webp' },
-    { name:'水嶋建設株式会社',          kind:'協賛', insta:'', url:'', logo:'img/sponsors/s11.webp' },
-    { name:'感動葬儀。フューネ',        kind:'協賛', insta:'', url:'https://www.fune.ne.jp/', logo:'img/sponsors/s12.webp' },
-    { name:'藤本建設株式会社　花しおり', kind:'協賛', insta:'', url:'https://fujimoto.ne.jp/', logo:'img/sponsors/s13.webp' },
-    { name:'つぼ焼き芋　うめちゃん', kind:'協賛', insta:'', url:'https://tsuboyakiimo-umechan.net/', logo:'img/sponsors/s14.webp' },   /* fq-sponsors-add2-v1 */
-    { name:'nuttela・n.NUTTELAB', kind:'協賛', insta:'', url:'https://b-nuttela.com/', logo:'img/sponsors/s15.webp' },
-    { name:'松本産業株式会社', kind:'協賛', insta:'', url:'https://m-sangyo.com/', logo:'img/sponsors/s16.webp' },   /* fq-sponsor-matsumoto-v1 */
+    { tier:'l', name:'松本産業株式会社', url:'https://m-sangyo.com/', logo:'img/sponsors/s16.webp' },
+    { tier:'l', name:'藤本建設株式会社　花しおり', url:'https://fujimoto.ne.jp/', logo:'img/sponsors/s13.webp' },
+    { tier:'l', name:'トヨタT&S建設株式会社', url:'https://www.toyota-ts.co.jp/', logo:'img/sponsors/s10.webp' },
+    { tier:'l', name:'三井ホーム株式会社', url:'https://www.mitsuihome.co.jp/' },
+    { tier:'l', name:'株式会社アルバ', url:'' },
+    { tier:'l', name:'金山建設株式会社', url:'' },
+    { tier:'l', name:'パナソニックリビング中部株式会社', url:'' },
+    { tier:'l', name:'医療法人成信会 さくら病院', url:'' },
+    { tier:'l', name:'豊田電気株式会社', url:'https://lit.link/toyoda-d', logo:'img/sponsors/s01.webp' },
+
+    { tier:'s', name:'ダンフーズ株式会社', url:'https://www.danfoods.co.jp/', logo:'img/sponsors/s03.webp' },
+    { tier:'s', name:'感動葬儀。フューネ', url:'https://www.fune.ne.jp/', logo:'img/sponsors/s12.webp' },
+    { tier:'s', name:'社会福祉法人福寿園', url:'', logo:'img/sponsors/s02.webp' },
+    { tier:'s', name:'株式会社スギヤマ', url:'' },
+    { tier:'s', name:'医療法人豊和会 老人保健施設 かずえの郷', url:'' },
+    { tier:'s', name:'株式会社酒井設計事務所', url:'https://www.sakai-designoffice.com/', logo:'img/sponsors/s04.webp' },
+
+    { tier:'n', name:'株式会社道千', url:'' },
+    { tier:'n', name:'矢作産業株式会社', url:'' },
+    { tier:'n', name:'宮田電工株式会社', url:'' },
+    { tier:'n', name:'トヨタ倉庫株式会社', url:'' },
+    { tier:'n', name:'水嶋建設株式会社', url:'' },
+    { tier:'n', name:'株式会社名鉄トヨタホテル', url:'https://www.toyota-hotel.co.jp/' },
+    { tier:'n', name:'株式会社クマガイインテリア', url:'https://kumagai-interior.com/' },
+    { tier:'n', name:'株式会社メディクロホーム', url:'' },
+    { tier:'n', name:'豊田東ロータリークラブ', url:'' },
+    { tier:'n', name:'株式会社トヨタエンタプライズ', url:'' },
+    { tier:'n', name:'有限会社オカテツ', url:'' },
+    { tier:'n', name:'株式会社八木製作所', url:'' },
+    { tier:'n', name:'有限会社B-side（nuttela・n.NUTTELAB）', url:'https://b-nuttela.com/' },
+    { tier:'n', name:'株式会社ダンデライオン', url:'' },
+    { tier:'n', name:'菱栄工機株式会社', url:'' },
+    { tier:'n', name:'岡崎信用金庫', url:'' },
+
+    { tier:'g', name:'MAMEKICHI', url:'https://mamekichicafe.com/' },
+    { tier:'g', name:'株式会社aSPIRE（ハコトヨ）', url:'https://www.instagram.com/hakotoyo_/' },
+    { tier:'g', name:'つぼ焼き芋　うめちゃん', url:'https://tsuboyakiimo-umechan.net/' },
+    { tier:'g', name:'nuttela・n.NUTTELAB', url:'https://b-nuttela.com/', dup:true },   /* 有限会社B-side：1万円と協賛品の両方。社数は1つに数える */
   ],
 
   /* ── 運営スタッフ ── */
@@ -2757,6 +2781,32 @@ const FQ = {
     .sp-chip{width:150px;height:64px;}
   }
   @media (min-width:1200px){ .orgs.logos{grid-template-columns:repeat(5,minmax(0,1fr));} }
+  /* == fq-sponsor-tier-v1 == */
+  .sp-tiers{display:flex;flex-direction:column;gap:22px;}
+  .orgs.logos .org .lgw:only-child{flex:1 1 auto;height:auto;min-height:112px;}
+  .orgs.logos.sp-s{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+  .orgs.logos.sp-s .org{box-shadow:3px 4px 0 var(--ink);border-width:2px;}
+  .orgs.logos.sp-s .org .lgw{height:64px;padding:8px 9px;}
+  .orgs.logos.sp-s .org .lg-tx{font-size:12px;line-height:1.35;letter-spacing:0;}
+  .orgs.logos.sp-s .org .nm{font-size:10px;padding:5px 6px 6px;min-height:2.9em;}
+  .sp-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .sp-nm{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:8px 12px;background:#fff;
+         border:2px solid var(--ink);border-radius:var(--r2);color:var(--ink);text-decoration:none;font-size:12.5px;font-weight:800;line-height:1.4;}
+  .sp-nm span{min-width:0;}
+  .sp-nm i{flex:0 0 auto;font-style:normal;font-family:"Jost",sans-serif;font-size:13px;color:var(--muted);}
+  a.sp-nm:active{transform:translateY(2px);}
+  .sp-goods{margin-top:6px;padding-top:16px;border-top:3px dashed var(--line);}
+  .sp-goods h3{font-size:15px;font-weight:900;letter-spacing:.04em;text-align:center;margin:0 0 12px;}
+  @media (min-width:640px){
+    .orgs.logos.sp-s{grid-template-columns:repeat(4,minmax(0,1fr));}
+    .orgs.logos.sp-s .org .lgw{height:76px;}
+    .sp-names{grid-template-columns:repeat(3,minmax(0,1fr));}
+  }
+  @media (min-width:900px){
+    .orgs.logos.sp-s{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;}
+    .sp-names{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  }
+  @media (min-width:1200px){ .orgs.logos.sp-l{grid-template-columns:repeat(5,minmax(0,1fr));} }
   .sp-thx{margin:30px 0 4px;text-align:center;font-size:13px;font-weight:700;line-height:1.9;color:var(--muted);}
 
   /* ══════════ アクセス ══════════ */
@@ -3630,35 +3680,42 @@ const FQ = {
 
   /* ── 協賛・協力 ── */
   /* fq-sponsors-logo-v1: ロゴがあればタイル（ロゴ＋小さい名前）。ないときは名前を大きく */
-  if (FQ.sponsors.some(s => s.logo)) $('#orgs').classList.add('logos');
-  /* fq-sponsors-style-v1: 社数・流れるロゴの帯・札（ロゴの枠＋名前＋↗） */
+  /* == fq-sponsor-tier-v1 : 金額ごとに 大きいロゴ／小さいロゴ／名前、協賛品は別の枠 == */
   (function(){
-    const n = document.getElementById('spN'); if (n) n.textContent = FQ.sponsors.length;
+    const SP = FQ.sponsors || [];
+    const T = t => SP.filter(s => (s.tier || 'l') === t);
+    const n = document.getElementById('spN'); if (n) n.textContent = SP.filter(s => !s.dup).length;   /* 1万円と協賛品の両方の会社は1つに数える */
+    const tile = s => {
+      const inner = '<span class="lgw'+(s.dark?' dk':'')+'">'
+        + (s.logo ? '<img class="lg" src="'+esc(s.logo)+'" alt="'+esc(s.name)+'" loading="lazy">' : '<span class="lg-tx">'+esc(s.name)+'</span>')
+        + '</span>' + (s.logo ? '<span class="nm">'+esc(s.name)+'</span>' : '');   /* ロゴがまだのときは名前を1回だけ */
+      return s.url ? '<a class="org" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+inner+'</a>' : '<div class="org">'+inner+'</div>';
+    };
+    const chip = s => s.url
+      ? '<a class="sp-nm" href="'+esc(s.url)+'" target="_blank" rel="noopener"><span>'+esc(s.name)+'</span><i aria-hidden="true">↗</i></a>'
+      : '<div class="sp-nm"><span>'+esc(s.name)+'</span></div>';
+    const L = T('l'), S = T('s'), N = T('n'), G = T('g');
+    const o = document.getElementById('orgs');
+    if (o) {
+      o.className = 'sp-tiers';
+      o.innerHTML = (L.length ? '<div class="orgs logos sp-l">' + L.map(tile).join('') + '</div>' : '')
+        + (S.length ? '<div class="orgs logos sp-s">' + S.map(tile).join('') + '</div>' : '')
+        + (N.length ? '<div class="sp-names">' + N.map(chip).join('') + '</div>' : '')
+        + (G.length ? '<div class="sp-goods"><h3>協賛品をご提供いただいたみなさま</h3><div class="sp-names">' + G.map(chip).join('') + '</div></div>' : '');
+    }
+    /* 流れるロゴの帯：5万円・3万円 のロゴだけ */
     const tr = document.getElementById('spTrack');
-    const lg = FQ.sponsors.filter(s => s.logo);
+    const lg = L.concat(S).filter(s => s.logo);
     if (tr && lg.length) {
-      /* fq-sponsors-ribbonlink-v1: ホームページがあれば押せるロゴに。2回目は読み上げ・Tabの対象外 */
       const row = dup => lg.map(s => {
-        const href = s.insta || s.url, c = 'sp-chip'+(s.dark?' dk':'');
+        const c = 'sp-chip'+(s.dark?' dk':'');
         const img = '<img src="'+esc(s.logo)+'" alt="'+(dup?'':esc(s.name))+'" loading="lazy">';
-        return href ? '<a class="'+c+'" href="'+esc(href)+'" target="_blank" rel="noopener"'+(dup?' tabindex="-1" aria-hidden="true"':'')+'>'+img+'</a>'
-                    : '<span class="'+c+'"'+(dup?' aria-hidden="true"':'')+'>'+img+'</span>';
+        return s.url ? '<a class="'+c+'" href="'+esc(s.url)+'" target="_blank" rel="noopener"'+(dup?' tabindex="-1" aria-hidden="true"':'')+'>'+img+'</a>'
+                     : '<span class="'+c+'"'+(dup?' aria-hidden="true"':'')+'>'+img+'</span>';
       }).join('');
-      tr.innerHTML = row(false) + row(true);   /* 2回ならべて、半分進んだら元に戻す＝切れ目なく流れる */
+      tr.innerHTML = row(false) + row(true);
     } else { const rb = document.getElementById('spRibbon'); if (rb) rb.style.display = 'none'; }
   })();
-  $('#orgs').innerHTML = FQ.sponsors.map(s => {
-    const inner = s.logo || FQ.sponsors.some(x => x.logo)
-      ? '<span class="lgw'+(s.dark?' dk':'')+'">'
-          + (s.logo ? '<img class="lg" src="'+esc(s.logo)+'" alt="'+esc(s.name)+'" loading="lazy">' : '<span class="lg-tx">'+esc(s.name)+'</span>')
-          + '</span>'   /* fq-sponsors-noarrow-v1: 右上の ↗ はなし */
-          + '<span class="nm">'+esc(s.name)+'</span>'
-      : '<span class="k '+esc(s.kind)+'">'+esc(s.kind)+'</span><span class="nm">'+esc(s.name)+'</span>'
-        + (s.insta ? '<span style="margin-left:2px">'+IG+'</span>' : '');
-    const href = s.insta || s.url;
-    return href ? '<a class="org" href="'+esc(href)+'" target="_blank" rel="noopener">'+inner+'</a>'
-                : '<div class="org">'+inner+'</div>';
-  }).join('');
 
   /* ── とよた〇〇マルシェの出店者（fq-marche-v2：屋台の札・しぼりこみ）── */
   (function(){
