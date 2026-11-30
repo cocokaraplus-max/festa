@@ -126,10 +126,10 @@
     <div style="font-weight:900;font-size:17px;margin-bottom:6px">📮 スタンプカードの方（スマホなし）</div>
     <div id="cTop">
       <button type="button" class="cd-go" id="cNew">はじめての方：スタンプOK → ガチャ</button>
-      <p class="note" style="margin:6px 0 12px">カードの <b>1回目</b> のスタンプ（体験・話を聞く・知る）が3つそろっているか確かめてから押してください。まわすと<b>カードの番号</b>が出ます。</p>
-      <div style="font-weight:800;font-size:14px;margin-bottom:4px">2回目の方・当たりを渡すとき：カードに書いた番号</div>
+      <p class="note" style="margin:6px 0 12px"><b>どちらかの階の1段</b>（聞く・体験・知る）が3つそろっているか確かめてから押してください。まわすと<b>カードの裏に書く番号</b>が出ます。<!-- fq-card-v2 --></p>
+      <div style="font-weight:800;font-size:14px;margin-bottom:4px">2回目の方・当たりを渡すとき：カードの裏の番号</div>
       <div class="lk-row">
-        <input id="cNo" type="text" inputmode="numeric" autocomplete="off" placeholder="例：12" maxlength="5">
+        <input id="cNo" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0195" maxlength="6">
         <button type="button" id="cOpen">ひらく</button>
       </div>
       <p class="note" id="cLast" style="margin-top:8px"></p>
@@ -392,7 +392,7 @@
   function cdNum(v){ var s = String(v || '').replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/[^0-9]/g, ''); return parseInt(s, 10) || 0; }
   function loadCard(){
     return rpc('fq_card_state', {p_staff: getStaff(), p_no: cardNo}).then(function(d){
-      if (!d.ok) { if (d.reason === 'staff') return staffLost(); cdMsg('カード番号 ' + cardNo + ' は 見つかりません。番号を確かめてください。', 'err'); cdTop(); return; }
+      if (!d.ok) { if (d.reason === 'staff') return staffLost(); cdMsg('番号 ' + cardNo + ' のスタンプカードは 見つかりません。カードの裏の番号を確かめてください。', 'err'); cdTop(); return; }
       $('cTop').style.display = 'none'; $('cView').style.display = '';
       paintCard(d);
     }).catch(function(e){ cdMsg('つながりませんでした（' + esc(e.message || e) + '）', 'err'); });
@@ -400,7 +400,7 @@
   function paintCard(d){
     var L = d.list || [], n = L.length, pend = L.filter(function(t){ return t.is_win && !t.handed_at; })[0];
     $('cBig').innerHTML = '📮 カード番号 <b>' + esc(d.no) + '</b>';
-    var h = cardFresh ? '<div class="cd-no">カードに この番号を 書いてください<b>' + esc(d.no) + '</b>2回目のときに使います</div>' : '';
+    var h = cardFresh ? '<div class="cd-no">カードの裏に この番号を 書いてください<b>' + esc(d.no) + '</b>2回目のときと、景品モニターで使います</div>' : '';
     h += L.map(function(t){
       return '<div class="cd-row"><span>ガチャ ' + esc(t.round) + '回目</span>'
         + (t.is_win ? '<span class="w">' + esc(t.prize_name || '景品') + (t.prize_no != null ? '（' + esc(t.prize_no) + '番）' : '') + (t.handed_at ? '　<span class="ok">✅ 渡し済み</span>' : '') + '</span>' : '<span>はずれ</span>') + '</div>';
@@ -412,7 +412,7 @@
     } else if (n >= (d.max || 2)) {
       h += '<p class="cd-chk" style="background:#eee">このカードのガチャは <b>おしまい</b> です（' + n + '回 まわしました）。</p>';
     } else if (!cardFresh) {
-      h += '<div class="cd-chk">カードの <b>' + (n + 1) + '回目</b> の スタンプ<br>（<b>体験・話を聞く・知る</b>）が <b>3つ そろっているか</b> 確かめてください。</div>'
+      h += '<div class="cd-chk">まだ使っていない <b>もう一方の階の1段</b><br>（<b>聞く・体験・知る</b>）が <b>3つ そろっているか</b> 確かめてください。</div>'
          + '<button type="button" class="cd-go" id="cDraw">スタンプOK → ガチャをまわす</button>';
     }
     $('cBody').innerHTML = h;
