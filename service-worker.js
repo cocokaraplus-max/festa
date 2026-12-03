@@ -13,7 +13,8 @@
        つながらない時だけキャッシュを出す（＝オフラインでも開ける）。
      - アイコン・manifest だけ「キャッシュ優先」（変わらないので速さ優先）。
    ------------------------------------------------------------------ */
-const CACHE = 'fq326-v107';  // fq-card-v2: カードの番号＝認識番号
+const CACHE = 'fq326-v108';  // fq-orgs-add-v1: 実行委員を6団体追加・アルバとさくら病院のロゴ
+// (旧) const CACHE = 'fq326-v107';  // fq-card-v2: カードの番号＝認識番号
 // (旧) const CACHE = 'fq326-v106';  // fq-sponsor-ribbon-name-v1: 帯にロゴがまだの企業は名前
 // (旧) const CACHE = 'fq326-v105';  // fq-sponsor-s-side-v1: 3万円はロゴを名前の横に
 // (旧) const CACHE = 'fq326-v104';  // fq-sponsor-noarrow2-v1: 協賛の名前の札の矢印をなくす
