@@ -574,7 +574,7 @@ const FQ = {
     { name:'藤本建設株式会社　障がい者グループホーム　花しおり', role:'実行委員',
       url:'', photo:'img/org_hanashiori.webp',   /* fq-org-icons-v2 */
       bio:'障がい者グループホームです🌸　暖かく元気をチャージできるお家です😊　合言葉は📢パワーチャージ🕺💃' },
-    { name:'みどりがおかコスモス', role:'実行委員',
+    { name:'特定非営利活動法人コスモスとよた', role:'実行委員',   /* fq-orgs-pamph-v1 */
       url:'', photo:'',
       bio:'豊田市緑ヶ丘にある就労移行支援です' },
     { name:'グローアップ豊田', role:'実行委員',
@@ -602,24 +602,32 @@ const FQ = {
       url:'https://alba-inc.com/', photo:'img/org_alba.webp',
       bio:'株式会社アルバは、愛知県を中心に介護施設や在宅サービスを展開しています。'
         + '「人を大切にする企業」を理念に、利用者様やご家族、職員一人ひとりに寄り添い、安心と笑顔のある暮らしを支えています。' },
-    { name:'さくら病院', role:'実行委員',
+    { name:'さくら病院デイケア', role:'実行委員',   /* fq-orgs-pamph-v1 */
       url:'', insta:'https://www.instagram.com/sakura_hospital_toyota/',
       photo:'img/org_sakura.webp',
       bio:'末野原駅近くの「街のちょっと大きい病院」です。かかりつけ医・入院・検査先として対応。市内の基幹病院とも連携しています。'
         + '通所リハビリ施設「さくらデイケア」や訪問リハビリ等の介護保険事業も行っています。' },
-    { name:'グランダ豊田元町', role:'実行委員',
+    { name:'メディカル・リハビリホームグランダ豊田元町', role:'実行委員',   /* fq-orgs-pamph-v1 */
       url:'https://kaigo.benesse-style-care.co.jp/area_aichi/toyota/home_gd-toyotam', photo:'',
       bio:'住宅型有料老人ホーム' },
     { name:'JO・さざんか', role:'実行委員',
       url:'https://oogimoto.jp/', photo:'',
       bio:'うぐいすが鳴く足助の自然の中で、グループホーム・デイサービス・居宅支援を展開する高齢者施設。'
         + '「恕（JO）」の精神のもと、全ての人へ優しさと思いやりを持って接し、地域密着の認知症ケアに力を注いでいます。' },
+    /* == fq-orgs-pamph-v1 : パンフレットにある実行委員 == */
+    { name:'介護のつばさ', role:'実行委員',
+      url:'http://www.tsubasa13613.co.jp/', photo:'', bio:'' },
+    { name:'とよた学生プロジェクト', role:'実行委員',
+      url:'', photo:'', bio:'' },
+    { name:'放課後等デイサービスそら', role:'実行委員',
+      url:'https://soraplus.co.jp/', photo:'', bio:'' },
     { name:'ココカラプラス', role:'実行委員・アプリ担当',   /* fq-ccp-role-v1 */
       url:'https://lifeplusllc.com/',   /* fq-ccp-links-v1: ホームページとInstagramの両方 */
       insta:'https://www.instagram.com/cocokaraplus5526/',
       photo:'img/logo_ccp.png',
       bio:'豊田市の機能訓練型デイサービスです。\n'
         + 'このイベントのアプリ（クエスト・タイプ診断・キャラクター図鑑）を作りました。' },
+    { name:'その他ボランティアスタッフ', role:'実行委員', url:'', photo:'', bio:'' },   /* fq-orgs-pamph-v1 */
   ],
 
   /* ── アクセス ── */
@@ -2861,6 +2869,7 @@ const FQ = {
 
   footer{background:var(--ink);color:#fff;text-align:center;padding:26px 18px 34px;margin-top:44px;}
   footer .h{font-size:15px;font-weight:900;}
+  footer .h2{font-size:13px;font-weight:800;margin-top:6px;}   /* fq-nishi-rc-v1 */
   footer .c{font-size:11.5px;opacity:.7;margin-top:8px;line-height:1.8;}
   /* fq-326credit-v1: 著作権表示は、ほかの文より少し離して小さく */
   footer .c.cr326{margin-top:14px;font-size:10.5px;opacity:.6;letter-spacing:.04em;}
@@ -3234,6 +3243,7 @@ const FQ = {
 
 <footer>
   <div class="h" id="host"></div>
+  <div class="h2">協力・協賛：豊田西ロータリークラブ</div><!-- fq-nishi-rc-v1 -->
   <div class="c">つながるフェスタ 2026<br>いつもの「福祉」のイメージが、ちょっと変わる一日。</div>
   <!-- fq-326credit-v1: 326さんのキャラクターをトップの演出で使わせていただいている。
        ★文言は絵の中の表記（©326）に合わせてある。変えるときはここだけ。 -->
@@ -3563,7 +3573,8 @@ const FQ = {
   }
   // 写真がまだ無いときの仮表示。名前の1文字目を出す（「（お名前）」のような仮の名前なら「写真」と出す）
   function initial(name){
-    const t = String(name||'').replace(/^[（(]/,'').trim();
+    const t = String(name||'').replace(/^[（(]/,'').trim()
+      .replace(/^(特定非営利活動法人|社会福祉法人|一般社団法人|一般財団法人|公益社団法人|公益財団法人|医療法人|株式会社|有限会社|合同会社)\s*/, '');   /* fq-orgs-pamph-v1 */
     const c = t.charAt(0);
     return (!c || c === '）' || c === ')') ? '' : c;
   }
