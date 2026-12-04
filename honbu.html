@@ -1490,26 +1490,54 @@ boot();
     var b = e.target.closest('[data-print]'); if (!b) return;
     var key = b.getAttribute('data-print'), L = CARDS[key].filter(function(c){ return !c.off; });
     var w = window.open('', '_blank'); if (!w) { alert('新しいタブを開けませんでした。ポップアップを許可してください。'); return; }
-    var MN = QM.mode === 'test' ? 'テスト用' : QM.mode === 'live' ? '本番用' : '';   /* fq-qr-label-v1 */
+    /* == fq-qrprint-layout-v1 : 長い名前は自動で小さく／1ページの枚数を選べる == */
+    var items = L.map(function(c){
+      return '<div class="c' + (QM.mode === 'test' ? ' tst' : '') + '">'
+           + (QM.mode === 'test' ? '<div class="tb">テスト用（本番では使えません）</div>' : '') + '<div class="t">' + esc(c.label) + '</div><div class="q">' + qrSvg(c.url) + '</div>'
+           + '<div class="h">' + esc(HOW[key]) + '</div><div class="f">つながるフェスタ 2026　福祉クエスト' + (QM.at && QM.mode === 'test' ? '<br>テスト用　' + esc(QM.at) + ' 作成' : '') + '</div></div>';
+    });
     var html = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>QRカード' + (QM.mode === 'test' ? '（テスト用）' : '（印刷用）') + '</title><style>'
       + '@page{size:A4;margin:10mm;} body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;color:#36271E;}'
-      + '.pg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:89mm;gap:0;page-break-after:always;}'
-      + '.c{border:1px dashed #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6mm;text-align:center;}'
-      + '.t{font-size:7mm;font-weight:900;margin-bottom:3mm;} .q{width:52mm;} .q svg{width:100%;height:auto;display:block;}'
-      + '.h{font-size:3.6mm;font-weight:700;margin-top:3mm;line-height:1.5;} .f{font-size:3mm;color:#888;margin-top:2mm;}'
-      + '.tb{border:.7mm solid #d2462f;color:#d2462f;background:#fff;font-weight:900;font-size:4mm;padding:.6mm 4mm;border-radius:2mm;margin-bottom:1.5mm;letter-spacing:.1em;}'      + '.c.tst{padding:3mm 6mm;outline:.8mm solid #d2462f;outline-offset:-1.5mm;} .c.tst .q{width:44mm;} .c.tst .t{margin-bottom:1.5mm;}'   /* fq-qr-remake-v1 */
-      + '.tb.lv{border-color:#23864b;color:#23864b;} .c.lv{padding:3mm 6mm;outline:.8mm solid #23864b;outline-offset:-1.5mm;} .c.lv .q{width:44mm;} .c.lv .t{margin-bottom:1.5mm;}'
-      + '.mh{font-size:22px;font-weight:900;color:#fff;padding:8px 14px;border-radius:8px;display:inline-block;margin-bottom:8px;} .mh.test{background:#c2381f;} .mh.live{background:#23864b;}'   /* fq-qr-label-v1 */
-      + '.bar{padding:10px;text-align:center;} @media print{.bar{display:none;}}</style></head><body>'
-      + '<div class="bar">' + (MN ? '<div class="mh ' + (QM.mode === 'test' ? 'test' : 'live') + '">' + MN + 'のQRカード</div><br>' : '')   /* fq-qr-label-v1 */
-      + '<button onclick="print()" style="font-size:16px;padding:8px 18px;">印刷する</button></div>';
-    for (var i = 0; i < L.length; i += 6) {
-      html += '<div class="pg">' + L.slice(i, i + 6).map(function(c){
-        return '<div class="c' + (QM.mode === 'test' ? ' tst' : '') + '">'   /* fq-qr-label-v1, fq-print-nolive-v1: 本番用は紙に書かない */
-             + (QM.mode === 'test' ? '<div class="tb">テスト用（本番では使えません）</div>' : '') + '<div class="t">' + esc(c.label) + '</div><div class="q">' + qrSvg(c.url) + '</div>'
-             + '<div class="h">' + esc(HOW[key]) + '</div><div class="f">つながるフェスタ 2026　福祉クエスト' + (QM.at && QM.mode === 'test' ? '<br>テスト用　' + esc(QM.at) + ' 作成' : '') + '</div></div>';
-      }).join('') + '</div>';
-    }
+      + '.pg{display:grid;gap:0;page-break-after:always;break-after:page;width:190mm;}'
+      + '.c{border:1px dashed #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5mm 6mm;text-align:center;overflow:hidden;box-sizing:border-box;}'
+      + '.t{font-weight:900;line-height:1.25;margin-bottom:2.5mm;max-width:100%;word-break:break-all;} .q svg{width:100%;height:auto;display:block;}'
+      + '.h{font-weight:700;margin-top:2.5mm;line-height:1.5;} .f{color:#888;margin-top:1.5mm;}'
+      + '.tb{border:.7mm solid #d2462f;color:#d2462f;background:#fff;font-weight:900;font-size:4mm;padding:.6mm 4mm;border-radius:2mm;margin-bottom:1.5mm;letter-spacing:.1em;}'
+      + '.c.tst{outline:.8mm solid #d2462f;outline-offset:-1.5mm;}'
+      + '.mh{font-size:22px;font-weight:900;color:#fff;padding:8px 14px;border-radius:8px;display:inline-block;margin-bottom:8px;} .mh.test{background:#c2381f;}'
+      + '.bar{padding:10px;text-align:center;font-size:15px;font-weight:700;line-height:2.4;border-bottom:2px solid #eee;margin-bottom:10px;}'
+      + '.bar button{font-size:15px;padding:6px 14px;margin:0 3px;border:2px solid #36271E;background:#fff;border-radius:8px;font-weight:800;cursor:pointer;}'
+      + '.bar button.on{background:#36271E;color:#fff;} .bar .pr{background:#d2462f;border-color:#d2462f;color:#fff;font-size:17px;padding:8px 22px;}'
+      + '@media print{.bar{display:none;}}</style></head><body>'
+      + '<div class="bar">' + (QM.mode === 'test' ? '<div class="mh test">テスト用のQRカード</div><br>' : '')
+      + '1ページに <button data-n="6">6枚</button><button data-n="4">4枚</button><button data-n="2">2枚</button><button data-n="1">1枚</button>'
+      + '　名前の字 <button data-z="-1">小さく</button><button data-z="1">大きく</button>'
+      + '　<button class="pr" onclick="print()">印刷する</button></div>'
+      + '<div id="pages"></div>'
+      + '<script>(function(){'
+      + 'var C=' + JSON.stringify(items).replace(/</g, '\\u003c') + ';'
+      + 'var LAY={6:{c:2,r:3,q:52,t:7,h:3.3,f:2.8},4:{c:2,r:2,q:72,t:9,h:4,f:3.2},2:{c:1,r:2,q:84,t:12,h:5,f:3.6},1:{c:1,r:1,q:150,t:17,h:7,f:4.5}};'
+      + 'var K="fq_qrprint_v1",st={n:6,z:0};try{var s=JSON.parse(localStorage.getItem(K)||"{}");if(LAY[s.n])st.n=s.n;st.z=s.z|0;}catch(e){}'
+      + 'var MM=3.7795;'
+      + 'function lines(t,px,lh){return Math.round(t.scrollHeight/(px*lh));}'
+      + 'function fit(t,base,lh,maxL){var px=base*MM,g=0;t.style.lineHeight=lh;t.style.fontSize=px+"px";'
+      + 'while(lines(t,px,lh)>1&&px>base*MM*0.72&&g++<80){px-=0.5;t.style.fontSize=px+"px";}'
+      + 'if(lines(t,px,lh)>1&&maxL>1){px=base*MM;t.style.fontSize=px+"px";g=0;while(lines(t,px,lh)>maxL&&px>9&&g++<120){px-=0.5;t.style.fontSize=px+"px";}}}'
+      + 'function build(){var L=LAY[st.n],tst=' + (QM.mode === 'test' ? 'true' : 'false') + ',rowH=Math.floor(277/L.r)-1,h="";'
+      + 'for(var i=0;i<C.length;i+=st.n){h+=\'<div class="pg" style="grid-template-columns:repeat(\'+L.c+\',1fr);grid-auto-rows:\'+rowH+\'mm">\'+C.slice(i,i+st.n).join("")+"</div>";}'
+      + 'var P=document.getElementById("pages");P.innerHTML=h;'
+      + 'var qw=(tst?0.85:1)*L.q;'
+      + '[].forEach.call(P.querySelectorAll(".q"),function(q){q.style.width=qw+"mm";});'
+      + '[].forEach.call(P.querySelectorAll(".h"),function(x){fit(x,L.h,1.5,2);});'
+      + '[].forEach.call(P.querySelectorAll(".f"),function(x){x.style.fontSize=L.f+"mm";});'
+      + 'var base=L.t*Math.pow(1.12,st.z);[].forEach.call(P.querySelectorAll(".t"),function(t){fit(t,base,1.25,2);});'
+      + '[].forEach.call(document.querySelectorAll("[data-n]"),function(b){b.className=(+b.getAttribute("data-n")===st.n)?"on":"";});'
+      + 'try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}}'
+      + 'document.querySelector(".bar").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;'
+      + 'if(b.hasAttribute("data-n")){st.n=+b.getAttribute("data-n");build();}'
+      + 'if(b.hasAttribute("data-z")){st.z=Math.max(-4,Math.min(4,st.z+(+b.getAttribute("data-z"))));build();}});'
+      + 'if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build);build();'
+      + '})();<\/script>';
     w.document.open(); w.document.write(html + '</body></html>'); w.document.close();
   });
 })();

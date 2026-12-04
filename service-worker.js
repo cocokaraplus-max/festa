@@ -13,7 +13,8 @@
        つながらない時だけキャッシュを出す（＝オフラインでも開ける）。
      - アイコン・manifest だけ「キャッシュ優先」（変わらないので速さ優先）。
    ------------------------------------------------------------------ */
-const CACHE = 'fq326-v120';  // fq-print-nolive-v1: 印刷するQRに本番用と書かない
+const CACHE = 'fq326-v121';  // fq-qrprint-layout-v1: QRカードの印刷 長い名前・レイアウト
+// (旧) const CACHE = 'fq326-v120';  // fq-print-nolive-v1: 印刷するQRに本番用と書かない
 // (旧) const CACHE = 'fq326-v119';  // fq-orgs-pamph-v1: 実行委員をパンフレットに合わせる
 // (旧) const CACHE = 'fq326-v118';  // fq-nishi-rc-v1: フッターに協力・協賛 豊田西ロータリークラブ
 // (旧) const CACHE = 'fq326-v117';  // fq-smile-print294-v1: 投票のQRの印刷に294くん・294ちゃん
