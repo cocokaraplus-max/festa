@@ -945,13 +945,13 @@ window.__FQ_Q0 = location.search;</script>
   <section id="smileSec" data-tab="quest" style="display:none">
     <div class="sec-h hand"><span class="em">😊</span>笑顔コンテスト</div>
     <!-- fq-smile-qr-v1: 写真はアプリに入れない。会場の写真の横のQRを読んで投票する -->
-    <p class="sec-sub" id="smSub">会場にならんだ笑顔の写真から、いちばんの1枚の<b>QR</b>を<b>スマホのカメラ</b>で読むと投票できます。<b>おひとり1票</b>です。</p>
+    <p class="sec-sub" id="smSub">会場の<b>「投票のQR」</b>を<b>スマホのカメラ</b>で読んで、いちばんの写真の<b>番号</b>を入れると投票できます。<b>おひとり1票</b>です。</p>
     <button type="button" class="qrcam-btn" id="smCam" data-smcam="1" style="display:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/><path d="M13 13h3v3"/></svg><span>QRを読んで 投票する<small>カメラがひらきます</small></span></button><!-- fq-smile-cam-v1 -->
     <div id="smClosed" class="sm-closed" style="display:none">いまは投票を受け付けていません。</div>
     <div id="smMine" style="display:none;margin:8px 0 4px;text-align:center;background:#fff;border:3px solid var(--mustard);border-radius:var(--r);padding:12px 10px;">
       <div style="font-size:13px;font-weight:900;color:var(--muted)">あなたの1票</div>
       <div style="font-size:40px;font-weight:900;color:var(--red);line-height:1.2"><span id="smMineNo">—</span>番</div>
-      <div style="font-size:12px;font-weight:700;color:var(--muted)" id="smMineNote">別の番号のQRを読むと、変更するか聞かれます</div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted)" id="smMineNote">もう一度「投票のQR」を読んで別の番号を入れると、変えられます<!-- fq-smile-entry-v1 --></div>
     </div>
     <div class="sm-msg" id="smMsg"></div>
   </section>
@@ -3240,7 +3240,7 @@ if ('serviceWorker' in navigator) {
     sec.style.display = onQuest() ? '' : 'none';
     $('smClosed').style.display = d.open ? 'none' : '';
     $('smSub').innerHTML = d.open
-      ? '会場にならんだ笑顔の写真から、いちばんの1枚の<b>QR</b>を<b>スマホのカメラ</b>で読むと投票できます。<b>おひとり1票</b>です。'
+      ? '会場の<b>「投票のQR」</b>を<b>スマホのカメラ</b>で読んで、いちばんの写真の<b>番号</b>を入れると投票できます。<b>おひとり1票</b>です。'
       : '結果は会場で発表します。';
     /* fq-smile-cam-v1: 受付中は カメラのボタンと「あなたの1票」をいつも出す */
     $('smCam').style.display = d.open ? '' : 'none';
@@ -3258,6 +3258,64 @@ if ('serviceWorker' in navigator) {
     }).catch(function(){});
   }
 
+  /* == fq-smile-entry-v1 : 投票のQR（1枚）を読んだ → 番号を入れて投票 == */
+  function smAsk(info, entry){
+    var old = document.getElementById('smAsk'); if (old) old.parentNode.removeChild(old);
+    var max = info.max | 0;
+    var w = document.createElement('div'); w.id = 'smAsk';
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+    w.innerHTML = '<div style="width:100%;max-width:380px;background:#fff;border:3px solid var(--mustard);border-radius:var(--r);padding:20px 18px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)">'
+      + '<div style="font-size:20px;font-weight:900">😊 笑顔コンテスト</div>'
+      + '<div style="font-size:15px;font-weight:800;margin:10px 0 4px;line-height:1.6">いちばんの写真の <b>番号</b> を入れてね</div>'
+      + '<div style="font-size:12px;font-weight:700;color:var(--muted)">' + (max ? '1〜' + max + '番' : '') + '　おひとり1票</div>'
+      + (info.mine_no ? '<div style="font-size:13px;font-weight:800;color:var(--muted);margin-top:6px">いまの1票：<b style="color:var(--red)">' + info.mine_no + '番</b></div>' : '')
+      + '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 6px">'
+      + '<input id="smAskNo" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" '
+      + 'style="width:130px;font-size:40px;font-weight:900;text-align:center;padding:6px;border:3px solid var(--mustard);border-radius:12px;font-family:inherit;color:var(--red)">'
+      + '<span style="font-size:24px;font-weight:900">番</span></div>'
+      + '<div id="smAskMsg" style="min-height:20px;font-size:13px;font-weight:800;color:var(--red)"></div>'
+      + '<button type="button" id="smAskGo" style="display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font-family:inherit;font-size:19px;font-weight:900">この番号に投票する</button>'
+      + '<button type="button" id="smAskNo2" style="display:block;width:100%;margin-top:8px;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px;font-weight:800">やめる</button>'
+      + '</div>';
+    document.body.appendChild(w);
+    var inp = document.getElementById('smAskNo'), msg = document.getElementById('smAskMsg'), go = document.getElementById('smAskGo');
+    function close(){ if (w.parentNode) w.parentNode.removeChild(w); load(); }
+    function num(){ var t = String(inp.value || '').replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/[^0-9]/g, ''); return parseInt(t, 10) || 0; }
+    function send(no, chg){
+      go.disabled = true; msg.textContent = '';
+      sb.rpc('fq_smile_vote_no', {p_recog:String(window.DID), p_secret:secret(), p_entry:String(entry), p_no:no, p_change:!!chg}).then(function(r){
+        go.disabled = false;
+        var d = (r && r.data) || {};
+        if (r.error) { msg.textContent = 'うまく送れませんでした。もう一度おしてね'; return; }
+        if (d.ok) {
+          close();
+          toast((d.prev_no && d.prev_no !== d.no) ? ('😊 <b>' + d.no + '番</b> への投票に 変更しました') : ('😊 <b>' + d.no + '番</b> に投票しました！'));
+          say('ありがとうございます！');
+          if (d.zukan && window.fqZukanGot) setTimeout(function(){ window.fqZukanGot(d.zukan); }, 1200);
+          return;
+        }
+        if (d.reason === 'bad_no') { msg.textContent = d.no + '番は ありません。' + (d.max ? '1〜' + d.max + '番で入れてね' : ''); inp.focus(); return; }
+        if (d.reason === 'already') { close(); toast('😊 もう <b>' + d.no + '番</b> に投票しているよ（1人1票）'); return; }
+        if (d.reason === 'confirm') {
+          if (confirm('いまは ' + d.prev_no + '番に投票しています。\n' + d.no + '番への投票に変更しますか？（1人1票）')) { send(no, true); return; }
+          close(); toast('😊 ' + d.prev_no + '番への投票のままにしました'); return;
+        }
+        close();
+        if (d.reason === 'closed') toast('いまは笑顔コンテストの投票を受け付けていません');
+        else if (d.reason === 'not_found') toast('このQRは使えませんでした');
+        else toast('うまく送れませんでした。もう一度QRを読んでね');
+      }).catch(function(){ go.disabled = false; msg.textContent = 'うまく送れませんでした。電波の良いところで もう一度おしてね'; });
+    }
+    go.addEventListener('click', function(){
+      var no = num();
+      if (!no || (max && no > max)) { msg.textContent = max ? '1〜' + max + 'の番号を入れてね' : '番号を入れてね'; inp.focus(); return; }
+      send(no, false);
+    });
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') go.click(); });
+    document.getElementById('smAskNo2').addEventListener('click', close);
+    setTimeout(function(){ try { inp.focus(); } catch (e) {} }, 200);
+  }
+
   /* ---- 番号のQR（?v=記号）から来た ---- */
   var code = ''; try{ code = new URLSearchParams(location.search).get('v') || ''; }catch(e){}
   if (code) {
@@ -3267,6 +3325,7 @@ if ('serviceWorker' in navigator) {
       sb.rpc('fq_smile_vote_code', {p_recog:String(window.DID), p_secret:secret(), p_code:String(code), p_change:!!chg}).then(function(r){
         var d = (r && r.data) || {};
         if (r.error) { toast('うまく送れませんでした。もう一度QRを読んでね'); return; }
+        if (d.reason === 'need_no') { if (window.FQ_TAB) window.FQ_TAB('quest'); smAsk(d, code); return; }   /* fq-smile-entry-v1 */
         if (d.ok) {
           var t = (d.prev_no && d.prev_no !== d.no) ? ('😊 <b>' + d.no + '番</b> への投票に 変更しました') : ('😊 <b>' + d.no + '番</b> に投票しました！');
           toast(t); say('ありがとうございます！');

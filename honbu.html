@@ -1119,11 +1119,12 @@ boot();
     <div class="lpmsg" id="smMsg2"></div>
     <div id="smBody" style="display:none;">
       <p class="lpnote" id="smStat"></p>
-      <p class="lpnote"><!-- fq-smile-qr-v1 -->会場に貼る写真に<b>1番, 2番, …</b>と番号を振り、番号ごとの<b>QR</b>を横に貼ります。お客さんがスマホのカメラで読むと、その番号に1票入ります。<b>1人1票</b>（別の番号を読むと入れ直し）。参加者の画面には票数は一切出ません。表彰はアナログで。</p>
+      <p class="lpnote"><!-- fq-smile-qr-v1 -->会場に貼る写真に<b>1番, 2番, …</b>と番号を振り、<b>「投票のQR」を1枚</b>貼ります。お客さんがスマホのカメラで読んで、<b>写真の番号を入れる</b>と1票入ります（fq-smile-entry-v1）。番号ごとのQRも、そのまま使えます。<b>1人1票</b>（別の番号を読むと入れ直し）。参加者の画面には票数は一切出ません。表彰はアナログで。</p>
       <div class="sform">
         <label for="smCount" style="font-weight:900;">応募の数</label>
         <input type="number" id="smCount" min="1" max="300" placeholder="例：24" style="width:96px;">
         <button class="lpbtn sm" id="smSetup">番号をそろえる</button>
+        <button class="lpbtn sm" id="smPrintAll" style="background:#d2462f;color:#fff;border-color:#d2462f">投票のQR（1枚）を印刷</button><!-- fq-smile-entry-v1 -->
         <button class="lpbtn sm" id="smPrint">番号のQRカードを印刷</button>
         <button class="lpbtn sm" id="smLive" style="background:#23864b;color:#fff;border-color:#23864b">本番用のQRを作る</button><!-- fq-smile-live-v1 -->
       </div>
@@ -1155,6 +1156,7 @@ boot();
   var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   var pass = $('smPass'), OPEN = false;
   var ROWS = [];   /* fq-grand-smile-v1: 大抽選会モニターに送るために、読み込んだ行をおぼえておく */
+  var ENTRY = '';   /* fq-smile-entry-v1: 投票のQR（1枚）の記号 */
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function rpc(name, args){ return sb.rpc(name, args).then(function(r){ if (r.error) throw r.error; return r.data || {}; }); }
 
@@ -1168,6 +1170,7 @@ boot();
       $('smStat').innerHTML = '受付：<b>' + (OPEN ? '受付中' : '締切') + '</b>　投票した人：<b>' + (d.voters|0)
                             + '人</b>　合計：<b>' + (d.total_votes|0) + '票</b>';
       ROWS = d.rows || [];   /* fq-grand-smile-v1 */
+      ENTRY = d.entry || '';   /* fq-smile-entry-v1 */
       if (d.count && !$('smCount').value) $('smCount').value = d.count;   /* fq-smile-qr-v1 */
       var byVotes = (d.rows||[]).slice().sort(function(x, y){ return (y.votes|0) - (x.votes|0) || x.no - y.no; });
       $('smList').innerHTML = byVotes.map(function(r){
@@ -1212,6 +1215,30 @@ boot();
       + '.tb{border:.7mm solid #d2462f;color:#d2462f;font-weight:900;font-size:11pt;padding:.5mm 5mm;border-radius:2mm;letter-spacing:.1em}'   /* fq-qr-remake-v1 */
       + '.q svg{width:38mm;height:38mm;display:block}.h{font-size:10pt;font-weight:900;line-height:1.4}'
       + '</style></head><body><div class="g">' + cards + '</div><script>setTimeout(function(){print()},400)<\/script></body></html>');
+    w.document.close();
+  });
+
+  /* == fq-smile-entry-v1 : 投票のQR（1枚）を印刷。読んだら番号を入れて投票 == */
+  $('smPrintAll').addEventListener('click', function(){
+    if (!ENTRY) { say('先に「読み込む」を押してください（fq_smile_entry.sql は流しましたか？）。', 'ng'); return; }
+    var n = ROWS.filter(function(r){ return r.active; }).length;
+    if (!n) { say('先に「番号をそろえる」を押してください。', 'ng'); return; }
+    if (typeof qrcode !== 'function') { say('QRの部品が読めませんでした。開き直してください。', 'ng'); return; }
+    var BASE = location.origin + location.pathname.replace(/[^\/]*$/, '');
+    var q = qrcode(0, 'M'); q.addData(BASE + '?v=' + encodeURIComponent(ENTRY)); q.make();
+    var SM = window.FQ_SMILE_MODE === 'live' ? 'live' : window.FQ_QR_MODE;
+    var tb = SM === 'test' ? '<div class="tb">テスト用</div>' : SM === 'live' ? '<div class="tb" style="border-color:#23864b;color:#23864b">本番用</div>' : '';
+    var w = window.open('', '_blank'); if (!w) { say('印刷の画面を開けませんでした（ポップアップを許可してください）。', 'ng'); return; }
+    w.document.write('<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>笑顔コンテスト 投票のQR</title><style>'
+      + '@page{size:A4;margin:12mm}body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#2b2118}'
+      + '.c{border:3px solid #2b2118;border-radius:8mm;padding:12mm 10mm;text-align:center;height:265mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between}'
+      + '.tb{border:.8mm solid #d2462f;color:#d2462f;font-weight:900;font-size:14pt;padding:1mm 6mm;border-radius:2mm;letter-spacing:.1em}'
+      + '.t{font-size:36pt;font-weight:900;letter-spacing:.06em;color:#d2462f}.s{font-size:20pt;font-weight:900;line-height:1.5}'
+      + '.q svg{width:120mm;height:120mm;display:block}.h{font-size:15pt;font-weight:900;line-height:1.7}.h b{color:#d2462f}'
+      + '</style></head><body><div class="c">' + tb + '<div class="t">😊 笑顔コンテスト</div><div class="s">いちばんの笑顔に 1票！</div>'
+      + '<div class="q">' + q.createSvgTag({cellSize: 8, margin: 2, scalable: true}) + '</div>'
+      + '<div class="h">① スマホのカメラで このQRを読む<br>② いちばんの写真の <b>番号（1〜' + n + '番）</b> を入れる<br>おひとり1票です</div></div>'
+      + '<script>setTimeout(function(){print()},400)<\/script></body></html>');
     w.document.close();
   });
 
