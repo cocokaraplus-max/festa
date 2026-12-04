@@ -3258,6 +3258,30 @@ if ('serviceWorker' in navigator) {
     }).catch(function(){});
   }
 
+  /* == fq-smile-thanks-v1 : 投票のお礼と、結果発表（16:00 1Fホール 大抽選会）のお知らせ ==
+     なかまの画面などが出ているあいだは待って、閉じてから出す */
+  function smThanks(no){
+    var t0 = Date.now(), calm = 0;
+    (function wait(){
+      var busy = window.busy || document.querySelector('.modal.show, .modal-fx.show, #smAsk');
+      if (busy || Date.now() - t0 < 2600) { calm = 0; if (Date.now() - t0 < 120000) setTimeout(wait, 500); return; }
+      if (++calm < 2) { setTimeout(wait, 500); return; }   /* なかまの画面が続けて出ることがあるので、少し様子を見る */
+      var old = document.getElementById('smThx'); if (old) old.parentNode.removeChild(old);
+      var w = document.createElement('div'); w.id = 'smThx';
+      w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+      w.innerHTML = '<div style="width:100%;max-width:380px;background:#fff;border:3px solid var(--mustard);border-radius:var(--r);padding:22px 18px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)">'
+        + '<div style="display:flex;justify-content:center;align-items:flex-end;gap:10px"><img src="img/294kun.png" alt="294くん" style="height:96px;width:auto"><img src="img/294chan.png" alt="294ちゃん" style="height:96px;width:auto"></div>'
+        + '<div style="font-size:21px;font-weight:900;margin-top:6px">投票ありがとうございます！</div>'
+        + (no ? '<div style="font-size:14px;font-weight:800;color:var(--muted);margin-top:6px">あなたの1票：<b style="color:var(--red);font-size:20px">' + no + '番</b></div>' : '')
+        + '<div style="margin:14px 0 4px;padding:12px 10px;border-radius:12px;background:#fff8d6;border:2px dashed var(--mustard);font-size:15px;font-weight:800;line-height:1.75">'
+        + '投票の結果は<br><b style="font-size:20px;color:var(--red)">16:00から 1Fホール</b>の<br><b>大抽選会</b>で発表します。<br><b>表彰式</b>もあるので、ぜひ見に来てね！</div>'
+        + '<button type="button" id="smThxOk" style="display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font-family:inherit;font-size:18px;font-weight:900">とじる</button>'
+        + '</div>';
+      document.body.appendChild(w);
+      document.getElementById('smThxOk').addEventListener('click', function(){ if (w.parentNode) w.parentNode.removeChild(w); });
+    })();
+  }
+
   /* == fq-smile-entry-v1 : 投票のQR（1枚）を読んだ → 番号を入れて投票 == */
   function smAsk(info, entry){
     var old = document.getElementById('smAsk'); if (old) old.parentNode.removeChild(old);
@@ -3292,6 +3316,7 @@ if ('serviceWorker' in navigator) {
           toast((d.prev_no && d.prev_no !== d.no) ? ('😊 <b>' + d.no + '番</b> への投票に 変更しました') : ('😊 <b>' + d.no + '番</b> に投票しました！'));
           say('ありがとうございます！');
           if (d.zukan && window.fqZukanGot) setTimeout(function(){ window.fqZukanGot(d.zukan); }, 1200);
+          smThanks(d.no);   /* fq-smile-thanks-v1 */
           return;
         }
         if (d.reason === 'bad_no') { msg.textContent = d.no + '番は ありません。' + (d.max ? '1〜' + d.max + '番で入れてね' : ''); inp.focus(); return; }
@@ -3330,6 +3355,7 @@ if ('serviceWorker' in navigator) {
           var t = (d.prev_no && d.prev_no !== d.no) ? ('😊 <b>' + d.no + '番</b> への投票に 変更しました') : ('😊 <b>' + d.no + '番</b> に投票しました！');
           toast(t); say('ありがとうございます！');
           if (d.zukan && window.fqZukanGot) setTimeout(function(){ window.fqZukanGot(d.zukan); }, 1200);   /* fq-smile-change-v1: はじめての投票で なかま */
+          smThanks(d.no);   /* fq-smile-thanks-v1 */
         } else if (d.reason === 'already') toast('😊 もう <b>' + d.no + '番</b> に投票しているよ（1人1票）');   /* fq-smile-change-v1 */
         else if (d.reason === 'confirm') {
           if (confirm('いまは ' + d.prev_no + '番に投票しています。\n' + d.no + '番への投票に変更しますか？（1人1票）')) { vote(0, true); return; }
