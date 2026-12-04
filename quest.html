@@ -3289,7 +3289,8 @@ if ('serviceWorker' in navigator) {
     var w = document.createElement('div'); w.id = 'smAsk';
     w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
     w.innerHTML = '<div style="width:100%;max-width:380px;background:#fff;border:3px solid var(--mustard);border-radius:var(--r);padding:20px 18px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)">'
-      + '<div style="font-size:20px;font-weight:900">😊 笑顔コンテスト</div>'
+      + '<div style="display:flex;justify-content:center;align-items:flex-end;gap:8px"><img src="img/294kun.png" alt="294くん" style="height:72px;width:auto"><img src="img/294chan.png" alt="294ちゃん" style="height:72px;width:auto"></div>'   /* fq-smile-title-v1 */
+      + '<div style="font-size:20px;font-weight:900;margin-top:4px">笑顔コンテスト</div>'
       + '<div style="font-size:15px;font-weight:800;margin:10px 0 4px;line-height:1.6">いちばんの写真の <b>番号</b> を入れてね</div>'
       + '<div style="font-size:12px;font-weight:700;color:var(--muted)">' + (max ? '1〜' + max + '番' : '') + '　おひとり1票</div>'
       + (info.mine_no ? '<div style="font-size:13px;font-weight:800;color:var(--muted);margin-top:6px">いまの1票：<b style="color:var(--red)">' + info.mine_no + '番</b></div>' : '')
