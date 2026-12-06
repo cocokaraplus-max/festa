@@ -655,6 +655,10 @@
     overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; justify-content:flex-start !important; box-sizing:border-box;
     padding:calc(env(safe-area-inset-top) + 14px) 12px calc(env(safe-area-inset-bottom) + 14px); }
   #result-overlay > *{ flex-shrink:0; }
+  /* fq-fx-under-v1: 花火・紙ふぶき（canvas）は文字や絵のうしろ */
+  #result-overlay > canvas{ z-index:0 !important; }
+  #result-overlay > *:not(canvas):not(#result-close){ position:relative; z-index:1; }
+  #result-desc, #fqChar{ text-shadow:0 1px 3px #000, 0 0 10px rgba(0,0,0,.95), 0 0 2px #000; }
   #result-overlay > #result-title{ margin-top:auto; }
   #result-overlay > #result-close{ position:sticky; bottom:calc(env(safe-area-inset-bottom) + 8px); margin-top:14px; margin-bottom:auto; z-index:3;
     box-shadow:0 5px 0 #b36200, 0 8px 22px rgba(0,0,0,.7); }
@@ -1396,6 +1400,7 @@
   });
 
   try { document.body.appendChild(document.getElementById('result-overlay')); } catch(e) {}   /* fq-result-fit-v1: 枠の外へ */
+  window.FQ_FX_HOST = document.getElementById('result-overlay');   /* fq-fx-under-v1: 花火は結果の画面の中、文字のうしろに */
   initSlot();   /* fq-slot-only-v1: スロットだけ */
   if (/[#&]card=1(&|$)/.test(location.hash)) { var hc = document.getElementById('fqHead'); if (hc) hc.textContent = 'スロットを まわそう！'; }   /* fq-card-v1 */
   if (/[#&]rs=1(&|$)/.test(location.hash)) { var hd = document.getElementById('fqHead'); if (hd) hd.textContent = 'さっきの ガチャの つづき！'; }   /* fq-play-resume-v1 */

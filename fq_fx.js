@@ -8,6 +8,8 @@
   var cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;';
   document.body.appendChild(cv);
   var cx = cv.getContext('2d'), parts = [], raf = 0;
+  /* fq-fx-under-v1: window.FQ_FX_HOST（結果の画面）があれば、その中のいちばん下に置く＝文字や絵のうしろ */
+  function place(c){ var h = window.FQ_FX_HOST; if (!c || !h) return; if (c.parentNode !== h || h.firstChild !== c) h.insertBefore(c, h.firstChild); c.style.zIndex = '0'; }
   function fit(){ cv.width = innerWidth; cv.height = innerHeight; }
   addEventListener('resize', fit); fit();
   function confetti(n, rainbow){
@@ -184,6 +186,7 @@
     c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;';
     document.body.appendChild(c);
     FW.cv = c; FW.ctx = c.getContext('2d');
+    place(c);   /* fq-fx-under-v1 */
     function fitFw(){ var r = window.devicePixelRatio || 1; c.width = innerWidth * r; c.height = innerHeight * r; FW.ctx.setTransform(r, 0, 0, r, 0, 0); }
     fitFw(); window.addEventListener('resize', fitFw);
   }
@@ -302,6 +305,7 @@
   function lvClass(L){ return L >= 8 ? 4 : L >= 6 ? 3 : L >= 4 ? 2 : 1; }   // ふちの色（1＝ふつう 2＝金 3＝オレンジ 4＝虹）
   function celebrate(w){
     var L = lvOf(w), s = LV[L];
+    place(cv); if (FW.cv) place(FW.cv);   /* fq-fx-under-v1 */
     if (s.c) confetti(s.c, !!s.rb);
     if (s.tk) taiko(s.tk);                                      // ドン！
     bell(s.b);                                                  // ガランガラン！

@@ -94,6 +94,18 @@
   .st{ font-size:1.8vh; color:var(--muted); font-weight:700; }
   .st.ng{ color:#ff9a9a; }
   /* はじめての端末：暗証番号 */
+  /* fq-atari-fxunder-v1: 花火（z3）・紙ふぶき（#fx）は文字のうしろ。見出し・中身・下の帯を手前（z4）に */
+  #fx{ z-index:3 !important; }
+  .top, .main, .bottom{ z-index:4 !important; }
+  /* 虹のふち（いちばん派手な景品）：中を半透明にして、うしろの花火が見えるように。ふちは別の層で描く */
+  .hero.r4{ border:0 !important; padding:calc(3vh + 6px) calc(2vw + 6px) !important; background:rgba(42,31,74,.35) !important; animation:none; }
+  .hero.r4.pop{ animation:pop .9s cubic-bezier(.2,1.6,.4,1); }
+  .hero.r4::before{ content:''; position:absolute; inset:0; border-radius:inherit; padding:6px; pointer-events:none;
+    background:linear-gradient(90deg,#ff5e5e,#ffd84a,#5eff8a,#5ec8ff,#b45eff,#ff5e5e); background-size:300% 100%; animation:rbb1 3s linear infinite;
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+  @keyframes rbb1{ to{ background-position:300% 0; } }
+  /* 文字に黒いふちどり：うしろで明るい花火が開いても読める */
+  .hero .lab, .hero .who, .hero .pz, .hero .nm, .hero .tm, .ttl, .it{ filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #000) drop-shadow(0 0 10px rgba(0,0,0,.85)); }
   .login{ position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center; background:rgba(10,6,20,.92); }
   .login.show{ display:flex; }
   .lbox{ width:min(460px,92vw); background:#fff; color:#36271E; border-radius:16px; padding:22px; font-size:15px; }
