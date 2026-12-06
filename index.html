@@ -140,6 +140,7 @@ const FQ = {
     date:     '2026年12月13日',
     youbi:    '日',
     dateISO:  '2026-12-13T10:00:00+09:00',   // カウントダウンに使います
+    endISO:   '2026-12-13T17:00:00+09:00',   // fq-cd-end-v1: これより後は「ご来場ありがとうございました」
     /* ★fq-flyer2-v1: 時間と添え書きは絵（img/time.png / img/time_note.png）。
        下の2つは、その絵の読み上げ文（alt）として使う。
        ★時間を変えるときは、絵も作り直すこと。文字だけ直しても画面は変わらない。 */
@@ -1974,6 +1975,8 @@ const FQ = {
         font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
   .cd small{font-size:10.5px;color:var(--muted);font-weight:700;}
   .cd .now{min-width:200px;}
+  .cd .now b{white-space:nowrap;}   /* fq-cd-end-v1 */
+  .cd .now.end b{font-size:.74em;}
 
   /* ══════════ 共通セクション ══════════ */
   /* ★中身どうしのすき間（fq-hero-flyer-v1 で広げた）
@@ -3543,13 +3546,17 @@ const FQ = {
     const nums = [...document.querySelectorAll('#cd b')];
     let timer = null;
 
+    /* fq-cd-end-v1: 当日は「本日開催中！」、終わったら「ご来場ありがとうございました」 */
+    const tEnd = new Date(E.endISO || '2026-12-13T17:00:00+09:00').getTime();
+    const tDay = t - 10 * 3600000;   // 当日の 0:00（開始が10:00なので）
+    let shown = '';
+    function msg(k, b, sm){ if (shown === k) return; shown = k; $('#cd').innerHTML = '<div class="now' + (k === 'end' ? ' end' : '') + '"><b>' + b + '</b><small>' + sm + '</small></div>'; }
     function tick(){
-      let d = t - Date.now();
-      if (d <= 0) {
-        stop();
-        $('#cd').innerHTML = '<div class="now"><b>開催中！</b><small>会場でお待ちしています</small></div>';
-        return;
-      }
+      const now = Date.now();
+      if (now >= tEnd) { stop(); msg('end', 'ご来場ありがとうございました', 'つながるフェスタ2026 は終了しました'); return; }
+      if (now >= tDay) { msg(now >= t ? 'open' : 'today', '本日開催中！', now >= t ? '会場でお待ちしています' : '10:00から はじまります'); return; }
+      shown = '';
+      let d = t - now;
       UNITS.forEach((u, i) => {
         const v = Math.floor(d / u[1]);
         d -= v * u[1];

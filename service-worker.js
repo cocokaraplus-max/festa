@@ -13,7 +13,8 @@
        つながらない時だけキャッシュを出す（＝オフラインでも開ける）。
      - アイコン・manifest だけ「キャッシュ優先」（変わらないので速さ優先）。
    ------------------------------------------------------------------ */
-const CACHE = 'fq326-v124';  // fq-atari-fxunder-v1: あたり速報の花火は文字のうしろ
+const CACHE = 'fq326-v125';  // fq-cd-end-v1: 当日は本日開催中・終わったらお礼
+// (旧) const CACHE = 'fq326-v124';  // fq-atari-fxunder-v1: あたり速報の花火は文字のうしろ
 // (旧) const CACHE = 'fq326-v123';  // fq-fx-under-v1: スマホの花火は文字のうしろ
 // (旧) const CACHE = 'fq326-v122';  // fq-atari-fwpos-v1: あたり速報の花火が切れない
 // (旧) const CACHE = 'fq326-v121';  // fq-qrprint-layout-v1: QRカードの印刷 長い名前・レイアウト
