@@ -386,7 +386,7 @@
     setTimeout(function(){
       if (!FW.on) return;
       var W = innerWidth, H = innerHeight;
-      var x = W * (0.1 + Math.random() * 0.8), ty = H * (0.1 + Math.random() * 0.38);
+      var x = W * (0.2 + Math.random() * 0.6), ty = H * (0.32 + Math.random() * 0.24);   /* fq-atari-fwpos-v1: 上や左右で切れないように */
       FW.shells.push({ x: x, y: H + 10, vx: (Math.random() - 0.5) * 1.2, vy: -Math.sqrt(2 * 0.13 * (H - ty)), trail: [],
                        col: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)],
                        type: ['peony', 'peony', 'willow', 'ring', 'double'][Math.floor(Math.random() * 5)] });
