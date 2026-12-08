@@ -1032,7 +1032,7 @@ window.__FQ_Q0 = location.search;</script>
     <div class="lp-pair"><img class="zk-img" id="lpImg" src="img/zukan/z_85.png" alt="294くん"><img class="zk-img" id="lpImg2" src="img/zukan/z_86.png" alt="294ちゃん"></div>
     <h3 class="hand">シークレットキャラ<br>ゲット！</h3><!-- fq-goalorder-v1 -->
     <div class="lp-award" id="lpAward"><ruby>294くん<rt>つくしくん</rt></ruby> と <ruby>294ちゃん<rt>ふくしちゃん</rt></ruby> が なかまになった！<br>称号「<span id="lpAwardTx">夢を掴む冒険者</span>」</div>
-    <div class="lp-sticker"><b>🎁 ステッカー プレゼント！</b>1Fの受付（景品交換所）で<br>受け取りのQRを 見せてね</div><!-- fq-lp-guide-v1 -->
+    <div class="lp-sticker"><b><span class="ib">🎁 ステッカー</span> <span class="ib">プレゼント！</span></b><!-- fq-preflight-v1 -->1Fの受付（景品交換所）で<br>受け取りのQRを 見せてね</div><!-- fq-lp-guide-v1 -->
     <button class="btn" data-act="lpSticker">🎁 受け取りのQRを見る</button>
     <button class="btn btn-sub" data-act="lpFree" style="margin-top:8px">🎮 おたのしみガチャへ</button><!-- fq-goal-free-v1 -->
     <button type="button" class="lp-later" data-act="lpClose">あとで</button>
@@ -2200,6 +2200,8 @@ if ('serviceWorker' in navigator) {
   }
   var rankBusy=false, RANKCOLS='recog_no,nickname,points,rank';
   function refreshRanking(){
+    /* fq-preflight-v1: ランキングを画面に出していないあいだは、サーバーに聞かない */
+    if(!window.FQ_RANK_ON) return;   /* ランキングをまた出すときは window.FQ_RANK_ON = true と #rankSec の display:none をはずす */
     if(rankBusy) return; rankBusy=true;
     Promise.all([
       sb.from('ranking').select(RANKCOLS).gt('points',0).order('rank',{ascending:true}).limit(20),
