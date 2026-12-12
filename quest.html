@@ -2980,7 +2980,7 @@ if ('serviceWorker' in navigator) {
   var curSpot = null;        /* いま指している場所。変わったら こたえは隠しなおす */
   function paintState(st){
     var box=$('lpBox'); if(!box) return;
-    if(!st || !st.ok || !st.total){ box.style.display='none'; return; }
+    if(!st || !st.ok || !st.total){ box.style.display='none'; mirror(true); return; }
     lastState = st;
     box.style.display='';
     var v = st.visited||0, tot = st.total||0;
@@ -3000,6 +3000,7 @@ if ('serviceWorker' in navigator) {
       $('lpAnsWrap').style.display='none';
       $('lpName').style.display='none';
       $('lpNote').innerHTML = 'あとは すきな場所のQRを読んで、なかまを増やそう。';
+      mirror(true);   /* fq-lp-quest-v2 */
       return;
     }
 
@@ -3010,6 +3011,7 @@ if ('serviceWorker' in navigator) {
       $('lpAnsWrap').style.display='none';
       $('lpName').style.display='none';
       $('lpNote').innerHTML = 'まずは「クエスト」の<b>ガチャへの道</b>で、ブースをまわろう。';
+      mirror(true);   /* fq-lp-quest-v2 */
       return;
     }
     box.classList.remove('done');
@@ -3030,15 +3032,26 @@ if ('serviceWorker' in navigator) {
     } else {
       nm.style.display='none'; aw.style.display='none';
     }
-    mirror();   /* fq-lp-quest-v1 */
+    mirror(true);   /* fq-lp-quest-v1 */
   }
 
   /* == fq-lp-quest-v1 : 8か所めぐりの いまのヒントを、クエストの「つぎの行き先」にも出す ==
      2回目のガチャのあと、図鑑へ飛ばされて気づかない人がいるので、クエストの画面だけで まわれるようにする */
-  function mirror(){
+  function mirror(fromState){   /* fromState: 状態を受け取った直後（ここから読み直しには行かない） */
     var el = $('g2LpHint'); if(!el) return;
     var st = lastState;
-    if(!st || !st.ok || !st.total || st.done || st.locked){ el.innerHTML = ''; el.style.display = 'none'; return; }
+    if(st && st.ok && st.done){ el.innerHTML = ''; el.style.display = 'none'; return; }
+    /* fq-lp-quest-v2: クエストの画面は「8か所めぐり」なのに、こちらの状態がまだ古い（ロック中・まだ読めていない）。
+       2回目のガチャのあとは、だれも読み直していなかった → ヒントが出ず、押す所も無かった。
+       ここで読み直す。読めるまでは「読みこみ中」と、自分で押せるボタンを出す */
+    if(!st || !st.ok || !st.total || st.locked){
+      var now = Date.now();
+      if(!fromState && now - mirrorPull > 4000){ mirrorPull = now; refresh(); }
+      el.innerHTML = '<div class="g2-lp-k">🧭 ヒントを 読みこんでいます…</div>'
+        + '<button type="button" class="g2-free-go" data-act="lpReload">8か所めぐりを はじめる ▶</button>';
+      el.style.display = '';
+      return;
+    }
     var nx = st.next || {}, v = st.visited|0, tot = st.total|0;
     var es = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
     var ans = (shownAnswer && nx.name) ? '<div class="g2-lp-nm">→ ' + es(nx.name) + '</div>'
@@ -3049,6 +3062,7 @@ if ('serviceWorker' in navigator) {
       + '<div class="g2-lp-h">' + es(nx.hint || nx.name || 'つぎの場所をさがそう') + '</div>' + ans;
     el.style.display = '';
   }
+  var mirrorPull = 0;   /* fq-lp-quest-v2 */
   window.fqLpMirror = mirror;
 
   function refresh(){
@@ -3118,6 +3132,12 @@ if ('serviceWorker' in navigator) {
     var el=(ev.target && ev.target.closest) ? ev.target.closest('[data-act]') : null;
     if(!el) return;
     var a = el.getAttribute('data-act');
+    if(a==='lpReload'){   /* fq-lp-quest-v2: 自分で読み直す */
+      mirrorPull = Date.now(); el.disabled = true; el.textContent = '読みこみ中…';
+      refresh();
+      setTimeout(function(){ el.disabled = false; el.textContent = '8か所めぐりを はじめる ▶'; }, 3000);
+      return;
+    }
     if(a==='lpAns'){
       shownAnswer = true;
       if(lastState) paintState(lastState); else refresh();
