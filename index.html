@@ -3190,14 +3190,15 @@ const FQ = {
 <!-- ══ 会場 ══ -->
 <div class="pane" id="pane-place">
 <!-- fq-floor-v1: フロアガイド（パンフレットより） -->
+<!-- fq-floor-v2: 当日パンフレット（2026-12-03 印刷データ）の 1F・3F・4F に差し替え。新しい名前の絵（_v2）なので CACHE は上げない -->
 <section class="wrap fg">
   <div class="sec-h"><h2 class="h-green">フロアガイド</h2></div>
   <div class="fg-tabs" role="tablist" aria-label="階をえらぶ">
     <button type="button" role="tab" class="fg-b on" data-fl="1f" aria-selected="true">1F<small>受付・マルシェ</small></button>
-    <button type="button" role="tab" class="fg-b" data-fl="3f" aria-selected="false">3F<small>体験・知る</small></button>
-    <button type="button" role="tab" class="fg-b" data-fl="4f" aria-selected="false">4F<small>知る・体験・参加</small></button>
+    <button type="button" role="tab" class="fg-b" data-fl="3f" aria-selected="false">3F<small>体験・知る・聞く</small></button>
+    <button type="button" role="tab" class="fg-b" data-fl="4f" aria-selected="false">4F<small>体験・知る・聞く・参加</small></button>
   </div>
-  <a class="fg-img" id="fgLink" href="img/floor/floor_1f.webp" target="_blank" rel="noopener"><img id="fgImg" src="img/floor/floor_1f.webp" alt="1階のフロアガイド" width="1200" height="1696" loading="lazy"></a>
+  <a class="fg-img" id="fgLink" href="img/floor/floor_1f_v2.webp" target="_blank" rel="noopener"><img id="fgImg" src="img/floor/floor_1f_v2.webp" alt="1階のフロアガイド" width="1200" height="1698" loading="lazy"></a>
   <p class="fg-note">絵を押すと、大きく開きます（指で広げて見られます）</p>
 </section>
 <section class="wrap">
@@ -4018,7 +4019,7 @@ const FQ = {
   var bs = document.querySelectorAll('.fg-b'), im = document.getElementById('fgImg'), ln = document.getElementById('fgLink');
   var NM = {'1f':'1階','3f':'3階','4f':'4階'};
   [].forEach.call(bs, function(b){ b.addEventListener('click', function(){
-    var f = b.getAttribute('data-fl'), src = 'img/floor/floor_' + f + '.webp';
+    var f = b.getAttribute('data-fl'), src = 'img/floor/floor_' + f + '_v2.webp';   /* fq-floor-v2 */
     [].forEach.call(bs, function(x){ var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
     if (im) { im.src = src; im.alt = NM[f] + 'のフロアガイド'; }
     if (ln) ln.href = src;
