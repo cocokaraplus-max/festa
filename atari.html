@@ -585,6 +585,8 @@
   }
 
   var timer = null, first = true;
+  var DELAY_MS = 15000, held = 0, lastTotal = 0;   /* fq-atari-delay-v1 */
+  function paintTotal(){ $('total').textContent = Math.max(0, lastTotal - held); }
   /* fq-atari-handed-v1: 渡したかどうかを 10秒ごとに読み直す */
   function refreshHanded(){
     rpc('fq_staff_wins', {p_staff: getStaff(), p_after: null}).then(function(d){
@@ -603,7 +605,7 @@
         throw new Error(d.reason || 'ng');
       }
       $('st').textContent = ''; $('st').className = 'st';
-      $('total').textContent = d.total | 0;
+      lastTotal = d.total | 0; paintTotal();   /* fq-atari-delay-v1: まだ見せていない当たりは数に入れない */
       var L = d.list || [];
       if (L.length) last = L[L.length - 1].drawn_at;
       if (first) {
@@ -613,7 +615,13 @@
         recent = L.slice().reverse(); paintList('');
         if (recent.length) paintHero(recent[0], false);
       } else if (L.length) {
-        L.forEach(function(w){ queue.push(w); });
+        /* fq-atari-delay-v1: ガチャの当たりは、本人のスマホのスロットが止まるころ（15秒あと）に出す。
+           ステッカー・トートバッグ（ごほうび）は スロットが無いので すぐ出す */
+        L.forEach(function(w){
+          if (w.kind === 'sticker' || w.kind === 'portrait') { queue.push(w); return; }
+          held++; paintTotal();
+          setTimeout(function(){ held--; paintTotal(); queue.push(w); if (!showing) next(); }, DELAY_MS);
+        });
         if (!showing) next();
       }
       timer = setTimeout(poll, 3000);
