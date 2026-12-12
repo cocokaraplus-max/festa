@@ -123,6 +123,11 @@
   .list .it .p{ display:flex; align-items:center; gap:.5vw; min-width:0; font-size:2.6vh; white-space:nowrap; }
   .list .it .pn{ flex:0 0 auto; margin:0; }
   .list .it .pt{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* fq-atari-rewards-v3: ごほうびの印（キャラの絵） */
+  .rwi{ height:1.5em; width:auto; vertical-align:middle; margin-right:.15em; }
+  .hero .lab .rwi{ height:2.2em; margin-right:.25em; }
+  .rw-ic{ flex:0 0 auto; display:inline-flex; align-items:center; }
+  .list .it .rw-ic .rwi{ height:5vh; margin-right:0; }
   .list .it .t{ white-space:nowrap; font-size:2vh; text-align:right; }
   .list .it .hd{ display:inline-block; background:#3ccf7a; color:#08311c; border-radius:.8vh; padding:.3vh .6vw; font-size:1.8vh; font-weight:900; }
   .list .it.done{ opacity:.7; }
@@ -523,13 +528,18 @@
 
   /* ---- 表示 ---- */
   var recent = [], queue = [], showing = false, last = null;
+  /* fq-atari-rewards-v3: ごほうびの印（キャラの絵） */
+  var RW_IC = {
+    sticker:  '<img class="rwi" src="img/294kun.png" alt=""><img class="rwi" src="img/294chan.png" alt="">',
+    portrait: '<img class="rwi" src="img/326.png" alt="">'
+  };
   function paintList(newKey){   /* fq-atari-tidy-v1: 1行にそろえる */
     $('list').innerHTML = recent.length ? recent.slice(0, 100).map(function(w){
       var k = w.recog_no + '|' + w.drawn_at;
       return '<div class="it' + (k === newKey ? ' new' : '') + (w.handed ? ' done' : '') + '">'
         + '<div class="n">' + esc(w.recog_no) + '<small>さん</small></div>'
         + '<div class="p">' + (w.prize_no != null ? '<span class="pn">' + esc(w.prize_no) + '番</span>'
-                              : w.kind === 'sticker' ? '<span class="pn">🎉</span>' : w.kind === 'portrait' ? '<span class="pn">🏆</span>' : '') + '<span class="pt">'   /* fq-atari-rewards-v1 */ + esc(w.prize_name || '景品') + '</span></div>'
+                              : w.kind === 'sticker' ? '<span class="rw-ic">' + RW_IC.sticker + '</span>' : w.kind === 'portrait' ? '<span class="rw-ic">' + RW_IC.portrait + '</span>' : '') + '<span class="pt">'   /* fq-atari-rewards-v1, v3 */ + esc(w.prize_name || '景品') + '</span></div>'
         + '<div class="t">' + (w.handed ? '<span class="hd">✅ 渡し済み</span>' : esc(hm(w.drawn_at))) + '</div></div>';
     }).join('') : '<div class="empty">まだありません</div>';
   }
@@ -546,8 +556,9 @@
     function real(){
       h.className = 'hero r' + lvClass(L) + (L >= 9 ? ' big' : '');
       /* fq-atari-rewards-v1: 8か所クリアのステッカー・図鑑コンプリートのトートバッグ（fq_wins_rewards.sql） */
-      /* fq-atari-rewards-v2: 「1等」ではなく「コンプリート」と出す */
-      var lab = w.kind === 'sticker' ? '🎉 8か所めぐり コンプリート！' : w.kind === 'portrait' ? '🏆 図柄 コンプリート！'
+      /* fq-atari-rewards-v2: 「1等」ではなく「コンプリート」と出す
+         fq-atari-rewards-v3: 絵文字ではなく キャラの絵（8か所＝294くん・294ちゃん／図柄＝326さん） */
+      var lab = w.kind === 'sticker' ? RW_IC.sticker + '8か所めぐり コンプリート！' : w.kind === 'portrait' ? RW_IC.portrait + '図柄 コンプリート！'
               : (big ? '特賞 あたり！' : L === 9 ? '1等 あたり！' : 'あたり！');
       h.innerHTML = '<div class="lab">' + lab + '</div>'
         + (w.nickname ? '<div class="nm">' + esc(w.nickname) + '<small>さん</small></div>'
