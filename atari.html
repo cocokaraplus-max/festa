@@ -546,7 +546,8 @@
     function real(){
       h.className = 'hero r' + lvClass(L) + (L >= 9 ? ' big' : '');
       /* fq-atari-rewards-v1: 8か所クリアのステッカー・図鑑コンプリートのトートバッグ（fq_wins_rewards.sql） */
-      var lab = w.kind === 'sticker' ? '🎉 8か所 クリア！' : w.kind === 'portrait' ? '🏆 図鑑 コンプリート！'
+      /* fq-atari-rewards-v2: 「1等」ではなく「コンプリート」と出す */
+      var lab = w.kind === 'sticker' ? '🎉 8か所めぐり コンプリート！' : w.kind === 'portrait' ? '🏆 図柄 コンプリート！'
               : (big ? '特賞 あたり！' : L === 9 ? '1等 あたり！' : 'あたり！');
       h.innerHTML = '<div class="lab">' + lab + '</div>'
         + (w.nickname ? '<div class="nm">' + esc(w.nickname) + '<small>さん</small></div>'
@@ -557,7 +558,7 @@
         + '<div class="tm">' + esc(hm(w.drawn_at)) + '</div>';
     }
     real();   /* じらさずに、すぐ出す。ちがいは派手さだけ */
-    var hh = $('hero'); fit(hh.querySelector('.pz'), 26); fit(hh.querySelector('.nm'), 22);   /* fq-atari-tidy-v1 */
+    var hh = $('hero'); fit(hh.querySelector('.pz'), 26); fit(hh.querySelector('.nm'), 22); fit(hh.querySelector('.lab'), 20);   /* fq-atari-rewards-v2: 長い見出しも1行に */   /* fq-atari-tidy-v1 */
     if (anim) { void h.offsetWidth; h.classList.add('pop'); celebrate(w); }
   }
   /* 同時にいくつか来ても、1つずつ 6 秒は見せる */
