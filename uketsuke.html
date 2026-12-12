@@ -80,6 +80,11 @@
   body.cardonly h1, body.cardonly #who, body.cardonly #camBtn, body.cardonly #tBox, body.cardonly #rBox,
   body.cardonly #pBox, body.cardonly #lBox, body.cardonly #rsBox, body.cardonly #helpBox, body.cardonly .cd-tab{ display:none !important; }
   body.cardonly #cBox{ zoom:1.3; padding:22px; }
+  /* == fq-scan-only-v1 : ?scan=1 のときは お客さんのQRを読む欄だけ（スタンプカード・調べる・もどすは出さない） == */
+  body.scanonly .wrap{ max-width:760px; padding-top:22px; }
+  body.scanonly #cBox, body.scanonly #lBox, body.scanonly #rsBox, body.scanonly .cd-tab{ display:none !important; }
+  body.scanonly #camBtn{ padding:26px 12px; font-size:26px; }
+  #scanTab.hide{ display:none; }
   .cd-tab{ margin-top:12px; text-align:center; }
   .cd-tab a{ color:var(--muted); font-weight:800; font-size:13px; }
 </style>
@@ -89,6 +94,7 @@
   <h1>受付（管理画面）<small>当たりのQRの読み取り・景品のお渡し（スタッフ用）</small></h1><!-- fq-self-draw-v1 -->
   <div class="who hide" id="who"></div>
   <button type="button" class="camBtn hide" id="camBtn">📷 受け取りのQRを読む<small>カメラがひらきます</small></button><!-- fq-uke-cam-v1 -->
+  <p class="cd-tab hide" id="scanTab" style="margin:-4px 0 12px"><a href="uketsuke.html?scan=1" target="_blank" rel="noopener">📷 QRを読む欄だけを別の画面でひらく（ガチャの係と分けるとき）</a></p><!-- fq-scan-only-v1 -->
 
   <!-- はじめての端末：暗証番号 -->
   <div class="card hide" id="loginBox">
@@ -207,10 +213,16 @@
   /* fq-card-tablet-v1 */
   var CARDONLY = false; try{ CARDONLY = new URLSearchParams(location.search).get('card') === '1'; }catch(e){}
   if (CARDONLY) { token = ''; rtoken = ''; document.body.classList.add('cardonly'); document.title = 'スタンプカードの方｜福祉クエスト'; }
+  /* fq-scan-only-v1: ?scan=1 は「受け取りのQRを読む」係の画面。スタンプカードのガチャは出さない */
+  var SCANONLY = false; try{ SCANONLY = !CARDONLY && new URLSearchParams(location.search).get('scan') === '1'; }catch(e){}
+  if (SCANONLY) {
+    document.body.classList.add('scanonly'); document.title = 'QRの読み取り｜福祉クエスト';
+    document.querySelector('h1').innerHTML = '受け取りのQRを読む<small>お客さんのスマホのQRを読んで、景品を渡す係の画面です</small>';
+  }
 
   function staffLost(){
     setStaff('');
-    show('tBox', false); show('pBox', false); show('helpBox', false); show('who', false); show('camBtn', false);   /* fq-uke-cam-v1 */
+    show('tBox', false); show('pBox', false); show('helpBox', false); show('who', false); show('camBtn', false); show('scanTab', false);   /* fq-uke-cam-v1, fq-scan-only-v1 */
     show('loginBox', true);
     $('loginMsg').textContent = 'もう一度、暗証番号を入れてください。'; $('loginMsg').className = 'msg err';
   }
@@ -230,7 +242,7 @@
     if (!confirm('この端末の受付をやめますか？（もう一度使うときは暗証番号が要ります）')) return;
     /* fq-staff-dev-v1: サーバーの登録も消す（つながらなくても、この端末からは消す） */
     var st = getStaff();
-    function out(){ setStaff(''); location.href = location.pathname; }
+    function out(){ setStaff(''); location.href = location.pathname + (SCANONLY ? '?scan=1' : ''); }   /* fq-scan-only-v1 */
     rpc('fq_staff_logout', {p_staff: st}).then(out, out);
   });
 
@@ -513,6 +525,7 @@
     show('lBox', true);   /* fq-staff-lookup-v1 */
     show('rsBox', true);   /* fq-restore-v1 */
     show('camBtn', true);   /* fq-uke-cam-v1 */
+    show('scanTab', !CARDONLY && !SCANONLY);   /* fq-scan-only-v1 */
     var l = ''; try{ l = localStorage.getItem(LKEY) || ''; }catch(e){}
     $('who').textContent = 'この端末：' + (l || '受付'); show('who', true);
     if (token) openTicket();
@@ -567,13 +580,14 @@
     });
   }
   function handle(text){
+    var keep = /[?&]scan=1(&|$)/.test(location.search) ? '&scan=1' : '';   /* fq-scan-only-v1: 読んだあとも同じ画面のまま */
     var u; try { u = new URL(String(text || '').trim(), location.href); } catch(e) { u = null; }
     var t = u && u.searchParams.get('t'), rr = u && u.searchParams.get('r');   /* fq-rewards-v1: ステッカー・似顔絵のQR（?r=） */
-    if (u && /uketsuke\.html$/.test(u.pathname) && rr) { try { if (navigator.vibrate) navigator.vibrate(60); } catch(e) {} say('読めました！'); stop(); location.href = location.pathname + '?r=' + encodeURIComponent(rr); return true; }
+    if (u && /uketsuke\.html$/.test(u.pathname) && rr) { try { if (navigator.vibrate) navigator.vibrate(60); } catch(e) {} say('読めました！'); stop(); location.href = location.pathname + '?r=' + encodeURIComponent(rr) + keep; return true; }
     if (!u || !/uketsuke\.html$/.test(u.pathname) || !t) { say('これは「受け取りのQR」ではありません。お客さんのアプリの「受け取りのQRを見せる」を押してもらってください', true); return false; }
     try { if (navigator.vibrate) navigator.vibrate(60); } catch(e) {}
     say('読めました！'); stop();
-    location.href = location.pathname + '?t=' + encodeURIComponent(t);
+    location.href = location.pathname + '?t=' + encodeURIComponent(t) + keep;
     return true;
   }
   function tick(){
