@@ -528,7 +528,8 @@
       var k = w.recog_no + '|' + w.drawn_at;
       return '<div class="it' + (k === newKey ? ' new' : '') + (w.handed ? ' done' : '') + '">'
         + '<div class="n">' + esc(w.recog_no) + '<small>さん</small></div>'
-        + '<div class="p">' + (w.prize_no != null ? '<span class="pn">' + esc(w.prize_no) + '番</span>' : '') + '<span class="pt">' + esc(w.prize_name || '景品') + '</span></div>'
+        + '<div class="p">' + (w.prize_no != null ? '<span class="pn">' + esc(w.prize_no) + '番</span>'
+                              : w.kind === 'sticker' ? '<span class="pn">🎉</span>' : w.kind === 'portrait' ? '<span class="pn">🏆</span>' : '') + '<span class="pt">'   /* fq-atari-rewards-v1 */ + esc(w.prize_name || '景品') + '</span></div>'
         + '<div class="t">' + (w.handed ? '<span class="hd">✅ 渡し済み</span>' : esc(hm(w.drawn_at))) + '</div></div>';
     }).join('') : '<div class="empty">まだありません</div>';
   }
@@ -544,7 +545,10 @@
     var h = $('hero'), L = lvOf(w), s = LV[L], big = L >= 10;   /* fq-atari-v2: 演出は10段階 */
     function real(){
       h.className = 'hero r' + lvClass(L) + (L >= 9 ? ' big' : '');
-      h.innerHTML = '<div class="lab">' + (big ? '特賞 あたり！' : L === 9 ? '1等 あたり！' : 'あたり！') + '</div>'
+      /* fq-atari-rewards-v1: 8か所クリアのステッカー・図鑑コンプリートのトートバッグ（fq_wins_rewards.sql） */
+      var lab = w.kind === 'sticker' ? '🎉 8か所 クリア！' : w.kind === 'portrait' ? '🏆 図鑑 コンプリート！'
+              : (big ? '特賞 あたり！' : L === 9 ? '1等 あたり！' : 'あたり！');
+      h.innerHTML = '<div class="lab">' + lab + '</div>'
         + (w.nickname ? '<div class="nm">' + esc(w.nickname) + '<small>さん</small></div>'
                       + '<div class="who sub">認識番号<b>' + esc(w.recog_no) + '</b></div>'
                       : '<div class="who">認識番号<b>' + esc(w.recog_no) + '</b>さん</div>')
