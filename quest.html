@@ -876,6 +876,7 @@ window.__FQ_Q0 = location.search;</script>
       <div class="free-t">🎮 おたのしみガチャ <small>（景品なし）</small></div>
       <div class="free-s"><span class="ib">8か所 ぜんぶ まわった ごほうび！</span><br><span class="ib"><b>何度でも</b> 遊べます。</span><br><span class="ib">遊ぶたびに、図鑑の なかまか</span><span class="ib"><b>福祉モンスター</b>が 1体 出るよ。</span><br><span class="ib">出るのは <b>まだ持っていない子</b> だけ。</span><br><span class="ib"><b>ハズレなし！</b></span><span class="ib">ぜんぶ そろえて <b>コンプリート</b>しよう！</span></div><!-- fq-free-nodup-v1 --><!-- fq-free-text-v1 --><!-- fq-free-nolose-v1 -->
       <div class="rw-tease2"><span class="ib">🎨 コンプリートで 326さん直筆の</span> <span class="ib"><b>似顔絵入りトートバッグ</b>！</span><small class="rwTeaseN"></small></div>
+      <div class="free-cnt" id="freeCnt" style="display:none"></div><!-- fq-free-count-v1 -->
       <button type="button" class="free-b" id="freeBtn">おたのしみガチャで遊ぶ</button>
       <button type="button" class="free-auto" id="freeAuto" aria-pressed="false">🔁 オート</button><!-- fq-free-auto-v1 -->
     </div>
@@ -2629,6 +2630,7 @@ if ('serviceWorker' in navigator) {
     if(z.quiet){   /* fq-zk-quiet-v1: ガチャの画面で もう見せた子は、図鑑に入れるだけ */
       if(z.mon){ try{ paintMon(); }catch(e){} }
       else { owned[z.char] = 1; saveLocal(); paint(z.char); }
+      if(window.fqPaintFreeCnt) window.fqPaintFreeCnt();   /* fq-free-count-v1 */
       if(zq.length) setTimeout(zqRun, 50);
       return;
     }
@@ -2835,6 +2837,13 @@ if ('serviceWorker' in navigator) {
   function freeGet(){ try{ return JSON.parse(localStorage.getItem(FREEKEY) || '[]') || []; }catch(e){ return []; } }
   try{ localStorage.removeItem(FREEKEY); }catch(e){}   /* fq-rewards-v1: おたのしみガチャはサーバーに記録する */
   document.addEventListener('fq-zukan', function(e){ var d = e.detail || {}; if (typeof d.goal_char === 'number' && d.goal_char > 0) GOAL = d.goal_char; });
+  /* fq-free-count-v1: いま何体あつまったか（なかま86体＋福祉モンスター7体） */
+  window.fqFreeCount = function(){
+    var mo = monOwned(), have = 0, i;
+    for (i = 1; i <= TOTAL; i++) if (owned[i]) have++;
+    for (i = 1; i <= 7; i++) if (mo[i]) have++;
+    return { have: have, total: TOTAL + 7 };
+  };
   /* fq-free-nodup-v1: まだ持っていない子が いるか */
   window.fqFreeDone = function(){
     var my = window.fqMyMon ? window.fqMyMon() : null, myNo = my ? my.no : 0, mo = monOwned(), i;
@@ -3467,6 +3476,12 @@ if ('serviceWorker' in navigator) {
   .g2-lp-h{font-size:19px;font-weight:900;line-height:1.5;margin:2px 0 6px;}
   .g2-lp-nm{font-size:17px;font-weight:900;color:#C2410C;}
   .g2-nav.fq-flash{animation:fqFlash .8s ease-in-out 3;}
+  /* fq-free-count-v1: おたのしみガチャで あつめた数 */
+  .free-cnt{margin:10px 0 4px;} .free-cnt .fc-t{font-size:15px;font-weight:900;} .free-cnt .fc-t b{font-size:22px;color:#C2410C;}
+  .free-cnt .fc-bar{height:10px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden;margin-top:4px;} .free-cnt .fc-bar i{display:block;height:100%;background:#C2410C;}
+  .free-cnt-tag{position:fixed;z-index:201;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);pointer-events:none;
+    background:rgba(0,0,0,.62);color:#fff;border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:900;white-space:nowrap;}
+  .free-cnt-tag b{font-size:19px;color:#FFD84A;}
   /* fq-free-text-v1: 言葉の切れ目で改行する */
   .ib{display:inline-block;}
   .g2-nav-v .ib{font-size:22px;}
@@ -3791,10 +3806,19 @@ if ('serviceWorker' in navigator) {
     fr.src = url; fr.title = 'ガチャ';
     fr.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:200;background:#000;';
     playFrame = fr;
+    /* fq-free-count-v1: おたのしみガチャのあいだ、上に「あつめた 〇 / 93」を出しておく（さわれない札） */
+    var cntTag = null;
+    if(d.free && window.fqFreeCount){
+      var fc = window.fqFreeCount();
+      cntTag = document.createElement('div'); cntTag.className = 'free-cnt-tag';
+      cntTag.innerHTML = '📖 あつめた <b>' + fc.have + '</b> / ' + fc.total;
+    }
     function finish(){
       try{ localStorage.removeItem('fq_play_pending_v1'); }catch(e){}   /* fq-play-resume-v1 */
       window.removeEventListener('message', onMsg);
       if(fr.parentNode) fr.parentNode.removeChild(fr);
+      if(cntTag && cntTag.parentNode) cntTag.parentNode.removeChild(cntTag);   /* fq-free-count-v1 */
+      if(window.fqPaintFreeCnt) setTimeout(window.fqPaintFreeCnt, 1500);
       playFrame = null; busy = false; window.busy = false;
       if(d.win && !d.free && typeof toast === 'function') toast('🎁 1Fの受付で<b>「' + esc(d.prize_name || '景品') + '」</b>' + (d.prize_no != null ? '（' + d.prize_no + '番）' : '') + 'と交換してね。「受け取りのQRを見せる」を押すとQRが出るよ');   /* fq-self-draw-v1 */   /* fq-prize-big-v1 */
       /* fq-fx-phone-v1: 1等・特賞の花火は ガチャの結果の画面で出すので、ここでは出さない */
@@ -3813,6 +3837,7 @@ if ('serviceWorker' in navigator) {
     }
     window.addEventListener('message', onMsg);
     document.body.appendChild(fr);
+    if(cntTag) document.body.appendChild(cntTag);   /* fq-free-count-v1 */
     /* 開けなかったら（電波が弱いなど）、今までの演出に切りかえる */
     setTimeout(function(){
       if(ok || !playFrame) return;
@@ -3847,7 +3872,17 @@ if ('serviceWorker' in navigator) {
 
   /* == fq-free-gacha-v1 : おたのしみガチャ（景品なし・サーバーに通信しない） == */
   function freeOk(){ try{ return localStorage.getItem('fukushi_quest_326_lp_goal') === '1'; }catch(e){ return false; } }
-  function paintFree(){ var bx = $('freeBox'); if(bx) bx.style.display = freeOk() ? '' : 'none';
+  /* fq-free-count-v1: おたのしみガチャの箱に「あつめた 〇 / 93」 */
+  function paintFreeCnt(){
+    var el = $('freeCnt'); if(!el || !window.fqFreeCount) return;
+    var c = window.fqFreeCount(); if(!c.total){ el.style.display = 'none'; return; }
+    el.innerHTML = '<div class="fc-t">📖 あつめた <b>' + c.have + '</b> / ' + c.total + '</div>'
+      + '<div class="fc-bar"><i style="width:' + Math.round(c.have / c.total * 100) + '%"></i></div>';
+    el.style.display = '';
+  }
+  window.fqPaintFreeCnt = paintFreeCnt;
+  document.addEventListener('fq-zukan', function(){ setTimeout(paintFreeCnt, 0); });
+  function paintFree(){ paintFreeCnt(); var bx = $('freeBox'); if(bx) bx.style.display = freeOk() ? '' : 'none';
     var fbn = $('freeBtn'); if(fbn && window.fqFreeDone){ var dn = window.fqFreeDone(); fbn.disabled = dn; fbn.textContent = dn ? '🎉 コンプリート！' : 'おたのしみガチャで遊ぶ'; }   /* fq-free-nodup-v1 */
     /* fq-booth-fix-v1: 「ガチャに挑戦」の箱は、おたのしみガチャの人だけ。ガチャをまわすボタンは上の箱にあるので出さない */
     var sec = bx && bx.closest('section'); if(sec) sec.classList.toggle('fq-gone', !freeOk());
