@@ -1134,11 +1134,15 @@ function scan(code){
      ★本当に正しいかはサーバー（fq_scan）が決める。ここでは待ち行列に入れるだけ。 */
   code=String(code||'');
   var base=code.split('.')[0];
-  if(VALID.indexOf(base)===-1){return;}
+  if(VALID.indexOf(base)===-1){toastLong('⚠️ このQRは 読めなかったよ。<br><b>もう一度 読んでね</b>');return;}   /* fq-scan-fail-v1: 前は だまって終わっていた */
   if(code.indexOf('.')<=0){toast('このQRは使えません');return;}
   try{var _pq=JSON.parse(localStorage.getItem('fq_pending_codes_v1')||'[]')||[]; if(_pq.indexOf(code)===-1){_pq.push(code); localStorage.setItem('fq_pending_codes_v1',JSON.stringify(_pq));}}catch(e){}
   if(window.fqFlushCodes) setTimeout(window.fqFlushCodes, 0);
-  if(/^f[34]_/.test(base)){ toast('📡 QRを確かめています…'); return; }   /* fq-booth-fix-v1: ブースは控えを見ずにサーバーへ */
+  if(/^f[34]_/.test(base)){ toast('📡 QRを確かめています…');
+    /* fq-scan-fail-v1: 8秒たってもサーバーから返事が無い（電波・通信の不調）→ もう一度読むように知らせる。
+       ★控え（待ち行列）には残っているので、読み直しても2回にはならない */
+    setTimeout(function(){ try{ var q=JSON.parse(localStorage.getItem('fq_pending_codes_v1')||'[]')||[]; if(q.indexOf(code)!==-1) toastLong(SCAN_RETRY); }catch(e){} }, 8000);
+    return; }   /* fq-booth-fix-v1: ブースは控えを見ずにサーバーへ */
   if(S.scanned.indexOf(base)!==-1){toast('このQRはもう読み取り済みだよ');render();return;}   /* fq-booth-lock-v1: 行き先と合っているかはサーバーが確かめる */
   var wasAll=allDone();
   S.scanned.push(base); save();
@@ -1400,6 +1404,9 @@ function showRevive(){
 function closeModal(id){document.getElementById(id).classList.remove('show');}
 var toastTimer;
 function toast(msg){var t=document.getElementById('toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1700);}
+/* fq-scan-fail-v1: 読めなかったことを、どの画面にいても気づけるように 長めに出す */
+function toastLong(msg, ms){toast(msg);clearTimeout(toastTimer);toastTimer=setTimeout(function(){var t=document.getElementById('toast');if(t)t.classList.remove('show');},ms||6000);}
+var SCAN_RETRY='⚠️ うまく 読めなかったよ。<br>電波の よい所で、<b>もう一度 QRを 読んでね</b>';
 function confetti(level){
   level=level||1;
   var count=level>=4?72:level>=3?48:level>=2?32:22;
@@ -2408,6 +2415,8 @@ if ('serviceWorker' in navigator) {
   function msg(html, cool){
     var m=document.getElementById('zkMsg'); if(!m) return;
     m.innerHTML = html ? ('<div class="'+(cool?'zk-cool':'zk-note')+'">'+html+'</div>') : '';
+    /* fq-scan-fail-v1: 図鑑のタブが見えていない（クエストの画面にいる）ときは、下の知らせにも出す */
+    if(html && cool && m.offsetParent === null && typeof toastLong === 'function') toastLong(html);
   }
   function mmss(sec){
     sec=Math.max(0,Math.round(sec));
@@ -2523,6 +2532,13 @@ if ('serviceWorker' in navigator) {
     zWait = 0;
     busyZk=true;
     msg('よみとり中…');
+    /* fq-scan-fail-v1: 10秒たっても返事が無いときは、待つのをやめて知らせる（あとで自動でも受け取る） */
+    var zCall = (window.__zkCall = (window.__zkCall|0) + 1);
+    setTimeout(function(){
+      if(!busyZk || window.__zkCall !== zCall) return;
+      busyZk=false; padd(spot);
+      msg('⚠️ うまく 読めなかったよ。<br><b>もう一度 QRを 読んでね</b>。<br><small>読めなくても、あとで自動で受け取ります。</small>', true);
+    }, 10000);
     sb.rpc('zukan_scan2', {p_recog: String(window.DID), p_secret: zsec(), p_spot: String(spot)}).then(function(r){   /* fq-zukan2-v1 */
       busyZk=false;
       /* ★fq-zukan-retry-v1: サーバーが答えを返せなかった（通信・サーバー側の不調）。
@@ -2565,14 +2581,14 @@ if ('serviceWorker' in navigator) {
         padd(spot);
         msg('いまは受け取れませんでした。<br><b>あとで自動で受け取ります</b>。このまま先へ進んで大丈夫です。', true);
       } else {
-        msg('このQRは読み取れませんでした。', true);
+        msg('⚠️ このQRは 読めなかったよ。<br><b>もう一度 読んでね</b>', true);   /* fq-scan-fail-v1 */
       }
     }).catch(function(){
       busyZk=false;
       /* ★fq-zukan-retry-v1: 電波が届かなかった。ここがいちばん多い。
            「戻ってもう一度」ではなく、覚えておいて あとで送る。 */
       padd(spot);
-      msg('いまは電波が届きませんでした。<br><b>あとで自動で受け取ります</b>。このまま先へ進んで大丈夫です。', true);
+      msg('⚠️ 電波が 届かなかったよ。<br><b>もう一度 QRを 読んでね</b>。<br><small>読めなくても、あとで自動で受け取ります。</small>', true);   /* fq-scan-fail-v1 */
     });
   }
 
