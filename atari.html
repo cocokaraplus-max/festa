@@ -585,7 +585,7 @@
   }
 
   var timer = null, first = true;
-  var DELAY_MS = 15000, held = 0, lastTotal = 0;   /* fq-atari-delay-v1 */
+  var DELAY_MS = 15000, CARD_DELAY_MS = 30000, held = 0, lastTotal = 0;   /* fq-atari-delay-v1, v2 */
   function paintTotal(){ $('total').textContent = Math.max(0, lastTotal - held); }
   /* fq-atari-handed-v1: 渡したかどうかを 10秒ごとに読み直す */
   function refreshHanded(){
@@ -620,7 +620,10 @@
         L.forEach(function(w){
           if (w.kind === 'sticker' || w.kind === 'portrait') { queue.push(w); return; }
           held++; paintTotal();
-          setTimeout(function(){ held--; paintTotal(); queue.push(w); if (!showing) next(); }, DELAY_MS);
+          /* fq-atari-delay-v2: スタンプカードの人（受付のタブレットでガチャ）は 30秒あと。
+             カードの人は participants の なまえが「スタンプカード」（fq_card_v2.sql） */
+          var ms = (w.nickname === 'スタンプカード') ? CARD_DELAY_MS : DELAY_MS;
+          setTimeout(function(){ held--; paintTotal(); queue.push(w); if (!showing) next(); }, ms);
         });
         if (!showing) next();
       }
