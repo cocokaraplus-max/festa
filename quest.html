@@ -3917,13 +3917,16 @@ if ('serviceWorker' in navigator) {
   }
   function rwPaint(){
     var d = RW; if (!d) return;
-    var n = d.portrait_full && !d.portrait ? '（先着' + d.portrait_limit + '名・終了しました）' : '（先着' + d.portrait_limit + '名・のこり ' + d.portrait_left + '名）';
+    /* fq-portrait-close-v1: 326さんは14時まで → 13:50 で締め切り（fq_portrait_close.sql） */
+    var n = d.portrait_closed && !d.portrait ? '（13:50で 終了しました）'
+          : d.portrait_full && !d.portrait ? '（先着' + d.portrait_limit + '名・終了しました）' : '（先着' + d.portrait_limit + '名・13:50まで・のこり ' + d.portrait_left + '名）';
     [].forEach.call(document.querySelectorAll('.rwTeaseN'), function(e){ e.textContent = n; });
     var tz = $('rwTease'); if (tz) tz.style.display = d.portrait ? 'none' : '';
     var bx = $('rwBox'); if (!bx) return;
     var hh = '';
     if (d.portrait) hh += rwItem('🎨', '326さん直筆の<br>「あなたの似顔絵入り<br>トートバッグ」GET！', d.portrait);   /* fq-tote-v1 */
-    else if (d.complete && d.portrait_full) hh += '<div class="rw-it done"><div class="rw-t">🎨 図鑑コンプリート おめでとう！</div><div class="rw-s">似顔絵入りトートバッグは<br>先着' + d.portrait_limit + '名で 終了しました。</div></div>';
+    else if (d.complete && d.portrait_full) hh += '<div class="rw-it done"><div class="rw-t">🎨 図鑑コンプリート おめでとう！</div><div class="rw-s">似顔絵入りトートバッグは<br>'
+        + (d.portrait_closed ? '13:50で 終了しました。' : '先着' + d.portrait_limit + '名で 終了しました。') + '</div></div>';   /* fq-portrait-close-v1 */
     if (d.sticker) hh += rwItem('🎁', 'ステッカー プレゼント！', d.sticker);
     if (bx.getAttribute('data-k') !== hh) { bx.innerHTML = hh; bx.setAttribute('data-k', hh); }
     bx.style.display = hh ? '' : 'none';
