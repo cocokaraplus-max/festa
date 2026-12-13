@@ -55,6 +55,7 @@
   .lk-row button{ border:3px solid var(--ink); background:var(--yellow); color:var(--ink); border-radius:12px;
                   padding:12px 16px; font-size:17px; font-weight:900; font-family:inherit; white-space:nowrap; }
   .lk-head{ font-weight:900; font-size:15px; margin:12px 0 4px; }
+  .rs-who{ font-size:20px; font-weight:900; margin:2px 0 4px; }   /* fq-restore-confirm-v1 */
   .lk-it{ border-top:1px dashed var(--line); padding:10px 0; }
   .lk-it .r{ font-size:12.5px; font-weight:800; color:var(--muted); }
   .lk-it .pnm{ font-size:20px; font-weight:900; line-height:1.35; }
@@ -399,10 +400,20 @@
       }
       var url = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'quest.html?restore=' + encodeURIComponent(d.token);
       var svg = ''; try { var q = qrcode(0, 'M'); q.addData(url); q.make(); svg = q.createSvgTag({cellSize: 6, margin: 2, scalable: true}); } catch (e) { svg = '<p class="msg err">QRを出せませんでした</p>'; }
-      out.innerHTML = '<div class="lk-head">認識番号 ' + esc(d.recog) + (d.nickname ? '（' + esc(d.nickname) + '）' : '') + '</div>'
-        + '<p class="note">なかま ' + (d.zukan|0) + '体 ・ ガチャ ' + (d.drawn|0) + '回' + (d.goal ? ' ・ 8か所ゴール済み' : '') + '</p>'
-        + '<div style="max-width:260px;margin:10px auto">' + svg + '</div>'
-        + '<p class="note"><b>お客さんのスマホのカメラ</b>で読んでもらってください。<br>このQRは <b>10分間・1回だけ</b>使えます。<br>なまえ（なかまの数）がお客さんの話と合っているか確かめてから見せてください。</p>';
+      /* fq-restore-confirm-v1: 番号がうろ覚えでも、ほかの人の記録に入れかわらないように。
+         まず なまえ・なかまの数などだけを出す。スタッフが本人に聞いて、合っていたら押す → そこで初めてQRを出す */
+      out.innerHTML = '<div class="lk-head">認識番号 ' + esc(d.recog) + '</div>'
+        + '<div class="rs-who">なまえ：<b>' + (d.nickname ? esc(d.nickname) : '（入れていない）') + '</b></div>'
+        + '<p class="note" style="font-size:15px;font-weight:800">なかま ' + (d.zukan|0) + '体 ・ ガチャ ' + (d.drawn|0) + '回' + (d.goal ? ' ・ 8か所ゴール済み' : '') + '</p>'
+        + '<p class="msg err" style="margin:8px 0">⚠ まだQRは見せません。<b>お客さんに なまえ・ガチャの回数を聞いて</b>、上と合っているか確かめてください。<br>'
+        + 'ちがう番号のQRを読むと、<b>ほかの人の記録に入れかわってしまいます</b>。</p>'
+        + '<button type="button" class="btn" id="rsShow">なまえが合っています → QRを出す</button>'
+        + '<p class="note">合わないときは、このボタンは押さずに、上で番号を入れ直してください。</p>';
+      $('rsShow').addEventListener('click', function(){
+        out.innerHTML = '<div class="lk-head">認識番号 ' + esc(d.recog) + (d.nickname ? '（' + esc(d.nickname) + '）' : '') + '</div>'
+          + '<div style="max-width:260px;margin:10px auto">' + svg + '</div>'
+          + '<p class="note"><b>お客さんのスマホのカメラ</b>で読んでもらってください。<br>このQRは <b>10分間・1回だけ</b>使えます。</p>';
+      });
     }).catch(function(e){ out.innerHTML = '<p class="msg err">つながりませんでした（' + esc(e.message || e) + '）</p>'; });
   }
   $('rsBtn').addEventListener('click', rsMake);
