@@ -228,6 +228,12 @@ if (!/[?&]admin=1/.test(location.search)) { location.replace(location.pathname +
 
 <!-- fq-reset-button-v1: ?admin=1 のときだけ出る -->
 <div class="wrap" id="adminWrap" style="display:none;">
+  <!-- fq-stats2-v1: いまの数 -->
+  <div class="card">
+    <h2>📊 いまの数 <small id="s2At" style="font-size:13px;font-weight:700;opacity:.7"></small></h2>
+    <div id="s2Box" style="font-size:16px;line-height:1.9">読み込み中…</div>
+    <button type="button" class="abtn" id="s2Btn" style="background:#3a6fb0;margin-top:8px">数を読みこみ直す</button>
+  </div>
   <div class="card acard">
     <h2>⚠ 大会リセット</h2>
     <div class="astats" id="adminStats">読み込み中…</div>
@@ -373,6 +379,32 @@ boot();
     });
   }
   load();
+
+  /* == fq-stats2-v1 : いまの数（30秒ごと） == */
+  var s2Box = document.getElementById('s2Box');
+  function s2Load(){
+    sb.rpc('fq_stats2').then(function(r){
+      if (r.error) throw r.error;
+      var d = r.data || {};
+      document.getElementById('s2At').textContent = '（' + d.at + ' の数）';
+      s2Box.innerHTML =
+          '📱 アプリを開いた人 <b>' + d.app_open + '</b> 人<br>'
+        + '🧭 そのうちクエストに参加した人 <b>' + d.app_quest + '</b> 人<span style="font-size:12px;opacity:.75">（QRを1つ以上読んだ・なまえを入れた）</span><br>'
+        + '🎫 スタンプカードの人 <b>' + d.card_people + '</b> 人<br>'
+        + '🏁 8か所めぐりゴール <b>' + d.goal + '</b> 人<br>'
+        + '<hr style="border:0;border-top:1px solid rgba(128,128,128,.4);margin:6px 0">'
+        + '🎰 ガチャをまわした回数 <b style="font-size:22px">' + d.gacha + '</b> 回<br>'
+        + '<span style="font-size:14px">1回目 ' + d.gacha_r1 + ' ・ 2回目 ' + d.gacha_r2
+        + '　／　アプリ ' + d.gacha_app + ' ・ スタンプカード ' + d.gacha_card + '<br>'
+        + 'まわした人 ' + d.gacha_people + ' 人 ・ 当たり ' + d.gacha_win + ' 回</span><br>'
+        + '<span style="font-size:12px;opacity:.75">※ゴールのあとの「お楽しみガチャ」は記録していないので、入っていません。</span>';
+    }).catch(function(){
+      s2Box.innerHTML = '数を取れませんでした。<b>fq_stats2.sql</b> をまだ流していないかもしれません。<br>'
+        + (last ? '（いまの「抽選の履歴」' + last.draws + ' 件 が、ガチャをまわした回数です）' : '');
+    });
+  }
+  s2Load(); setInterval(s2Load, 30000);
+  document.getElementById('s2Btn').addEventListener('click', s2Load);
 
   var modal = document.getElementById('resetModal');
   var pass  = document.getElementById('resetPass');
