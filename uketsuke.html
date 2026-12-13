@@ -313,9 +313,21 @@
 
   // ---- まだ渡していない当たり ----
   var pendTimer = null;
+  /* == fq-hand-who-v1 : 「渡しました」の取りちがいを防ぐ ==
+     ・確認の文に、押した行の 景品・認識番号・なまえ を出す
+     ・一覧をさわっているあいだ（10秒）は並び直さない。並び直した直後（0.8秒）の押しは受けない */
+  var pendTouch = 0, pendShownAt = 0;
+  function handWho(t){
+    return (t.prize_no != null ? t.prize_no + '番 ' : '') + (t.prize_name || '景品')
+      + '\n認識番号 ' + (t.recog_no || '') + (t.nickname ? '（' + t.nickname + '）' : '');
+  }
+  function handAsk(who){
+    return confirm('この景品を「渡しました」にします。\n\n' + (who || '') + '\n\nお客さんのスマホの当たりの画面（受け取りのQR）と、景品・認識番号が合っていますか？\n合っていないときは「キャンセル」を押してください。');
+  }
   function loadPending(){
     clearTimeout(pendTimer);
     if (CARDONLY) return;   /* fq-card-tablet-v1 */
+    if (Date.now() - pendTouch < 10000) { pendTimer = setTimeout(loadPending, 3000); return; }   /* fq-hand-who-v1 */
     rpc('fq_staff_pending', {p_staff: getStaff()}).then(function(d){
       if (!d.ok) { if (d.reason === 'staff') return staffLost(); return; }
       show('pBox', true);
@@ -324,14 +336,17 @@
         var t = x.ticket;
         return '<div class="pend"><div class="pn">' + (t.prize_no != null ? esc(t.prize_no) + '番' : '—') + '</div>'
           + '<div class="pt">' + esc(t.prize_name) + '<small>認識番号 ' + esc(t.recog_no) + (t.nickname ? '／' + esc(t.nickname) : '') + '</small></div>'
-          + '<button type="button" data-hand="' + esc(x.token) + '">渡しました</button></div>';
+          + '<button type="button" data-hand="' + esc(x.token) + '" data-who="' + esc(handWho(t)) + '">渡しました</button></div>';   /* fq-hand-who-v1 */
       }).join('') : '<p class="note">ありません。</p>';
+      pendShownAt = Date.now();   /* fq-hand-who-v1 */
       pendTimer = setTimeout(loadPending, 15000);
     }).catch(function(){ pendTimer = setTimeout(loadPending, 20000); });
   }
+  ['pointerdown', 'touchstart', 'scroll'].forEach(function(e){ $('pList').addEventListener(e, function(){ pendTouch = Date.now(); }, {passive: true}); });   /* fq-hand-who-v1 */
   $('pList').addEventListener('click', function(ev){
     var b = ev.target.closest && ev.target.closest('[data-hand]'); if (!b) return;
-    if (!confirm('QRを読まずに渡します。\nお客さんのスマホで、この当たりの画面（受け取りのQR）を確かめましたか？\n\n認識番号だけで渡すと、他人の当たりを受け取られることがあります。')) return;   /* fq-self-draw-v1 */
+    if (Date.now() - pendShownAt < 800) return;   /* fq-hand-who-v1: 並び直した直後の押しまちがい */
+    if (!handAsk(b.getAttribute('data-who'))) return;   /* fq-hand-who-v1 */
     b.disabled = true;
     var tok = b.getAttribute('data-hand');
     hand(tok, function(t){ if (tok === token) paint(t); });
@@ -365,7 +380,7 @@
         if (t.handed_at) return '<div class="lk-it">' + r + top + '<div class="st ok">✅ 渡し済み　' + esc(hm(t.handed_at)) + '　' + esc(t.handed_by || '') + '</div>'
                              + '<button type="button" class="un" data-lkunhand="' + esc(t.token) + '" data-pz="' + esc((t.prize_no != null ? t.prize_no + '番 ' : '') + (t.prize_name || '景品')) + '">渡したのを取り消す</button></div>';   /* fq-self-draw-v1 */
         return '<div class="lk-it">' + r + top + '<div class="st wait">まだ渡していません。</div>'
-             + '<button type="button" data-lkhand="' + esc(t.token) + '">景品を渡しました</button></div>';
+             + '<button type="button" data-lkhand="' + esc(t.token) + '" data-who="' + esc(handWho({prize_no: t.prize_no, prize_name: t.prize_name, recog_no: d.recog, nickname: d.nickname})) + '">景品を渡しました</button></div>';   /* fq-hand-who-v1 */
       }).join('');
     }).catch(function(e){ out.innerHTML = '<p class="msg err">つながりませんでした（' + esc(e.message || e) + '）</p>'; });
   }
@@ -492,7 +507,7 @@
   $('lkNo').addEventListener('keydown', function(e){ if (e.key === 'Enter') lookup(); });
   $('lkOut').addEventListener('click', function(ev){
     var b = ev.target.closest && ev.target.closest('[data-lkhand]'); if (!b) return;
-    if (!confirm('QRを読まずに渡します。\nお客さんのスマホで、この当たりの画面（受け取りのQR）を確かめましたか？\n\n認識番号だけで渡すと、他人の当たりを受け取られることがあります。')) return;   /* fq-self-draw-v1 */
+    if (!handAsk(b.getAttribute('data-who'))) return;   /* fq-hand-who-v1 */
     b.disabled = true;
     var tok = b.getAttribute('data-lkhand');
     hand(tok, function(t){ if (tok === token) paint(t); lookup(); });
