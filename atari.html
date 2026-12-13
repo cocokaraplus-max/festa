@@ -585,7 +585,7 @@
   }
 
   var timer = null, first = true;
-  var DELAY_MS = 15000, CARD_DELAY_MS = 30000, held = 0, lastTotal = 0;   /* fq-atari-delay-v1, v2 */
+  var CARD_DELAY_MS = 30000, held = 0, lastTotal = 0;   /* fq-atari-delay-v1, v2, v3 */
   function paintTotal(){ $('total').textContent = Math.max(0, lastTotal - held); }
   /* fq-atari-handed-v1: 渡したかどうかを 10秒ごとに読み直す */
   function refreshHanded(){
@@ -618,12 +618,12 @@
         /* fq-atari-delay-v1: ガチャの当たりは、本人のスマホのスロットが止まるころ（15秒あと）に出す。
            ステッカー・トートバッグ（ごほうび）は スロットが無いので すぐ出す */
         L.forEach(function(w){
-          if (w.kind === 'sticker' || w.kind === 'portrait') { queue.push(w); return; }
+          /* fq-atari-delay-v3: 待つのはスタンプカードの人だけ。アプリの人・ごほうびは すぐ出す（15秒はやめた） */
+          if (w.nickname !== 'スタンプカード') { queue.push(w); return; }
           held++; paintTotal();
           /* fq-atari-delay-v2: スタンプカードの人（受付のタブレットでガチャ）は 30秒あと。
              カードの人は participants の なまえが「スタンプカード」（fq_card_v2.sql） */
-          var ms = (w.nickname === 'スタンプカード') ? CARD_DELAY_MS : DELAY_MS;
-          setTimeout(function(){ held--; paintTotal(); queue.push(w); if (!showing) next(); }, ms);
+          setTimeout(function(){ held--; paintTotal(); queue.push(w); if (!showing) next(); }, CARD_DELAY_MS);
         });
         if (!showing) next();
       }
