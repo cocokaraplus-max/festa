@@ -2566,6 +2566,10 @@ const FQ = {
            line-height:1.8;margin-bottom:4px;}
   .soonbox .sn-note{margin-top:14px;font-size:11.5px;font-weight:700;
            line-height:1.75;opacity:.72;}
+  /* == fq-event-end-v1 : 終わったあとは 準備中の文（.sn-pre）のかわりに お礼の文（.sn-post）== */
+  .soonbox .sn-post{display:none;}
+  html.ended-on .soonbox .sn-pre{display:none;}
+  html.ended-on .soonbox .sn-post{display:block;}
 
   /* ══════════ 人・団体の一覧 ══════════ */
   .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;}
@@ -2999,6 +3003,12 @@ const FQ = {
     else if (/[?&]dev=1/.test(location.search)) SOON = false;
   }catch(e){}
   if (SOON) document.documentElement.className += ' soon-on';
+  /* == fq-event-end-v1 : イベントが終わったら「終了しました」。?dev=1 か ?soon=0 なら中身を見せる == */
+  var CLOSE_DEF = '2026-12-13T17:00:00+09:00';
+  var ENDED = false;
+  try{ ENDED = now >= Date.parse(CLOSE_DEF) && !/[?&](soon=0|dev=1)/.test(location.search); }catch(e){}
+  if (ENDED){ if (!SOON) document.documentElement.className += ' soon-on';
+              document.documentElement.className += ' ended-on'; SOON = true; }
 
   /* ★★期限が来たら、開きっぱなしのタブでも その場で準備中へ戻す。
      「終わったら自動で戻る」のを、画面を見ながら確かめられるようにするため。 */
@@ -3163,6 +3173,7 @@ const FQ = {
        ★下の #qReal（本物の案内）と、この .soonbox は **どちらか片方だけ**出ます。
          切りかえているのは <head> の SOON。当日 false にすると #qReal に戻ります。 -->
   <div class="soonbox">
+   <div class="sn-pre"><!-- fq-event-end-v1: ここから 準備中の文 -->
     <div class="sn-em">🚧</div>
     <h3>クエストは準備中です</h3>
     <div class="sn-en">COMING SOON</div>
@@ -3174,6 +3185,17 @@ const FQ = {
       📍 豊田市福祉センター</div>
     <p class="sn-note">ステージ・みどころ・会場のご案内は、<br>
       もう公開しています。</p>
+   </div><!-- fq-event-end-v1: ここまで 準備中の文 -->
+   <div class="sn-post"><!-- fq-event-end-v1: 終わったあとの お礼の文 -->
+    <div class="sn-em">🎉</div>
+    <h3>クエストは終了しました</h3>
+    <div class="sn-en">THANK YOU</div>
+    <p>「クエスト」「キャラクター図鑑」で<br>
+       たくさん遊んでいただき、<br>ありがとうございました。</p>
+    <p><a class="qbtn" href="quest.html#shindan">🔮 福祉タイプ診断をする</a></p>
+    <div class="sn-when">📅 2026年12月13日（日）開催<br>
+      📍 豊田市福祉センター</div>
+   </div>
   </div>
 
   <div class="quest" id="qReal">

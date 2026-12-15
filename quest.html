@@ -76,6 +76,10 @@
            box-shadow:0 4px 0 rgba(0,0,0,.22);}
   .soonbox .sn-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
   .soonbox .sn-note{margin-top:15px;font-size:11.5px;line-height:1.75;color:var(--muted);}
+  /* == fq-event-end-v1 : 終わったあとは 準備中の文（.sn-pre）のかわりに お礼の文（.sn-post）== */
+  .soonbox .sn-post{display:none;}
+  html.ended-on .soonbox .sn-pre{display:none;}
+  html.ended-on .soonbox .sn-post{display:block;}
   /* header */
   header{position:sticky;top:0;z-index:20;padding:12px 0 10px;
     background:linear-gradient(180deg,rgba(241,234,216,.97),rgba(241,234,216,.86));backdrop-filter:blur(5px);
@@ -755,6 +759,12 @@
     else if (/[?&]dev=1/.test(location.search)) SOON = false;
   }catch(e){}
   if (SOON) document.documentElement.className += ' soon-on';
+  /* == fq-event-end-v1 : イベントが終わったら「終了しました」。?dev=1 か ?soon=0 なら中身を見せる == */
+  var CLOSE_DEF = '2026-12-13T17:00:00+09:00';
+  var ENDED = false;
+  try{ ENDED = now >= Date.parse(CLOSE_DEF) && !/[?&](soon=0|dev=1)/.test(location.search); }catch(e){}
+  if (ENDED){ if (!SOON) document.documentElement.className += ' soon-on';
+              document.documentElement.className += ' ended-on'; SOON = true; }
 
   /* ★★期限が来たら、開きっぱなしのタブでも その場で準備中へ戻す。
      「終わったら自動で戻る」のを、画面を見ながら確かめられるようにするため。 */
@@ -794,6 +804,7 @@ window.__FQ_Q0 = location.search;</script>
          CSSでまとめて隠れています。**消してはいません。**
        ★当日は <head> の SOON を false に。それだけで元どおり動きます。 -->
   <section class="soonbox">
+   <div class="sn-pre"><!-- fq-event-end-v1: ここから 準備中の文 -->
     <div class="sn-em">🚧</div>
     <h2>ただいま準備中です</h2>
     <div class="sn-en">COMING SOON</div>
@@ -810,6 +821,18 @@ window.__FQ_Q0 = location.search;</script>
     <p class="sn-note">イベントの中身、会場への行き方はもう見られます。<br>
       当日は、ブースのQRをスマホのカメラで読むと<br>
       そのままクエストがはじまります。</p>
+   </div><!-- fq-event-end-v1: ここまで 準備中の文 -->
+   <div class="sn-post"><!-- fq-event-end-v1: 終わったあとの お礼の文 -->
+    <div class="sn-em">🎉</div>
+    <h2>つながるフェスタ2026は<br>終了しました</h2>
+    <div class="sn-en">THANK YOU</div>
+    <p>ご来場いただき、ありがとうございました。<br>
+       クエスト・ガチャ・キャラクター図鑑は<br><b>おしまい</b>です。</p>
+    <p><a class="sn-btn" href="#shindan">🔮 福祉タイプ診断は いまもできます</a></p>
+    <div class="sn-when">📅 2026年12月13日（日）開催<br>
+      📍 豊田市福祉センター</div>
+    <a class="sn-btn" href="index.html">イベントのページを見る →</a>
+   </div>
   </section>
 
   <section class="pinfo">
@@ -3265,6 +3288,8 @@ if ('serviceWorker' in navigator) {
   if(!OK.test(start)) start = 'quest';
   /* fq-shindan-early-v1: 準備中のあいだは、URLに #◯◯ もQRも無ければ診断から見せる */
   if(!hash() && !/[?&](q|z)=/.test(q0) && document.documentElement.classList.contains('soon-on')) start = 'shindan';
+  /* fq-event-end-v1: 終わったあとは、まず お礼の文を見せる（診断のQR・#shindan のときは診断） */
+  if(!hash() && !/[?&]q=check/.test(q0) && document.documentElement.classList.contains('ended-on')) start = 'quest';
   show(start, false);
 
   /* 戻る／進む。目印が消えていたら、開いたときの画面に戻す */
